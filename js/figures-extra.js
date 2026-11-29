@@ -225,6 +225,19 @@
   }
   unitblocks.H = 130;
 
+
+  // pond：長方形の 中に いびつな 形の 池（2026-11-29 保護者が りおに 教えた 問題から）。wl・hl＝横・たての 文字（? も 可）、pl＝池の 面積、rl＝池 いがいの 面積
+  function pond(s) {
+    var x0 = 92, y0 = 18, w = 150, h = 100, out = "";
+    out += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" fill="#dcfce7" stroke="' + INK + '" stroke-width="2.4"/>';
+    out += '<path d="M150 50 C165 34 196 40 204 56 C214 74 200 92 184 96 C166 100 168 86 150 92 C132 98 122 80 128 68 C133 58 140 58 150 50 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>';
+    if (s.pl) out += t(168, 74, s.pl, 12, "#1d4ed8");
+    if (s.rl) out += t(x0 + 30, y0 + 20, s.rl, 11, "#15803d");
+    out += t(x0 + w / 2, y0 + h + 16, s.wl || "", 12, DARK) + t(x0 - 6, y0 + h / 2 + 4, s.hl || "", 12, DARK, "end");
+    return out;
+  }
+  pond.H = 135;
+
   /* ---------------- L字の 面積（2026-11-25 学級通信 No.127） ---------------- */
   // w×h の 長方形の（H は 図の 高さに 使われるので 小文字） 右上を nw×nh だけ 切りとった L字。mode: plain（数字だけ）／split（2つに 分ける）／sub（大きい 四角から 取りのぞく）
   function lshape(s) {
@@ -257,6 +270,7 @@
   T.unitladder = unitladder;
   T.halfgrid = halfgrid;
   T.unitblocks = unitblocks;
+  T.pond = pond;
   T.steps = steps; T.distrib = distrib; T.kanjicard = kanjicard; T.kanjicmp = kanjicmp; T.circles = circles;
   T.prog = prog; T.grid = grid; T.okng = okng; T.mindmap = mindmap;
 })();

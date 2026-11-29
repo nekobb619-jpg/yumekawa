@@ -747,7 +747,8 @@ module.exports = {
     12: { fig: { t: "unitblocks", r: 2, c: 2, wl: "20m", hl: "20m", side: "10m", fill: 0 }, explain_fig: { t: "unitblocks", r: 2, c: 2, wl: "20m", hl: "20m", side: "10m", unit: "1a", cap: "2 × 2 ＝ 4こ → 4a" } },
     13: { explain_fig: { t: "unitblocks", r: 3, c: 3, wl: "30m", hl: "30m", side: "10m", unit: "1a", cap: "3 × 3 ＝ 9 → 9a" } },
     14: { explain_fig: { t: "unitblocks", r: 4, c: 6, wl: "600m", hl: "400m", side: "100m", unit: "1ha", cap: "4 × 6 ＝ 24 → 24ha" } },
-    15: { explain_fig: { t: "unitblocks", r: 2, c: 2, wl: "20m", hl: "20m", side: "10m", unit: "1a", cap: "長さ 2倍 × 2倍 → 広さ 4倍" } }
+    15: { explain_fig: { t: "unitblocks", r: 2, c: 2, wl: "20m", hl: "20m", side: "10m", unit: "1a", cap: "長さ 2倍 × 2倍 → 広さ 4倍" } },
+    17: { fig: { t: "pond", wl: "200m", hl: "300m", pl: "池 20a" }, explain_fig: { t: "pond", wl: "200m（10mが 20こ）", hl: "300m", pl: "−20a", rl: "のこり 580a", cap: "30×20＝600a、600−20＝580a" } }
   },
   /* ---------------- 2026-11-25 L字の 面積（学級通信 No.127） ---------------- */
   "算数/面積/menseki_lji01": {
@@ -756,7 +757,10 @@ module.exports = {
     3: { fig: { t: "lshape", w: 10, h: 8, nw: 4, nh: 3 }, explain_fig: { t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "sub", cap: "大きい 四角 − ない ところ" } },
     4: { fig: { t: "lshape", w: 10, h: 8, nw: 4, nh: 3 }, explain_fig: { t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "sub", cap: "4×3 ＝ 切りとった ところ" } },
     5: { fig: { t: "lshape", w: 9, h: 7, nw: 5, nh: 4 }, explain_fig: { t: "lshape", w: 9, h: 7, nw: 5, nh: 4, mode: "split", cap: "4×7 ＋ 5×3 ＝ 43cm²" } },
-    6: E({ t: "row", items: [{ t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "split", cap: "分けて 足す 68" }, { t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "sub", cap: "取りのぞく 68" }] })
+    6: E({ t: "row", items: [{ t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "split", cap: "分けて 足す 68" }, { t: "lshape", w: 10, h: 8, nw: 4, nh: 3, mode: "sub", cap: "取りのぞく 68" }] }),
+    12: { fig: { t: "pond", wl: "5cm", hl: "4cm", pl: "3cm²" }, explain_fig: { t: "pond", wl: "5cm", hl: "4cm", pl: "−3cm²", rl: "20−3＝17", cap: "全体 20cm² − 池 3cm²" } },
+    13: { fig: { t: "pond", wl: "2cm", hl: "？cm", pl: "4cm²", rl: "4cm²" }, explain_fig: { t: "pond", wl: "2cm", hl: "4cm", pl: "4cm²", rl: "4cm²", cap: "4＋4＝8、8÷2＝4cm" } },
+    14: { fig: { t: "pond", wl: "？cm", hl: "3cm", pl: "3cm²", rl: "のこり 9cm²" }, explain_fig: { t: "pond", wl: "4cm", hl: "3cm", pl: "3cm²", rl: "9cm²", cap: "9＋3＝12、12÷3＝4cm" } }
   },
   "算数/グラフ/oresen_yomi01": {
     0: { fig: GY() }, 1: GYQ({ vals: [2], unit: "人" }), 2: GYQ({ vals: [6], unit: "人" }), 3: GYQ({ vals: [4, 5], unit: "人", hi: [4, 5] }),
