@@ -28,13 +28,19 @@
   .mtab.on.water{background:var(--water);color:#fff;}
   /* 注射器 */
   .syringe-wrap{display:flex;align-items:center;justify-content:center;margin:14px 0;}
-  .syringe{position:relative;width:260px;height:64px;}
-  .barrel{position:absolute;left:0;top:0;width:220px;height:64px;border:4px solid #90a4b8;border-radius:6px;background:#f7fbff;overflow:hidden;}
-  .fill{position:absolute;right:0;top:4px;bottom:4px;background:var(--sky);border-radius:2px;transition:width .35s;width:100%;}
+  .syringe{position:relative;width:330px;height:92px;max-width:100%;}
+  .ticks{position:absolute;left:4px;top:0;width:212px;height:22px;}
+  .ticks i{position:absolute;bottom:0;width:2px;background:#5b7290;transform:translateX(-1px);}
+  .ticks b{position:absolute;bottom:9px;font:900 11px 'Zen Maru Gothic',sans-serif;color:#3b4a5e;transform:translateX(-50%);}
+  .ticks .u{position:absolute;right:-30px;bottom:0;font:900 11px 'Zen Maru Gothic',sans-serif;color:#3b4a5e;}
+  .plate{position:absolute;top:30px;width:8px;height:56px;background:#5b7290;border-radius:3px;transition:left .35s;}
+  .readout{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;background:#fff7d6;border:2px solid #f5c542;font-weight:900;}
+  .barrel{position:absolute;left:0;top:26px;width:220px;height:64px;border:4px solid #90a4b8;border-radius:6px;background:#f7fbff;overflow:visible;}
+  .fill{position:absolute;left:0;top:4px;bottom:4px;background:var(--sky);border-radius:2px;transition:width .35s;width:100%;}
   .fill.water{background:var(--water);}
-  .ball{position:absolute;left:6px;top:22px;width:18px;height:18px;border-radius:50%;background:#ffb703;box-shadow:0 2px 0 #c47b00;transition:left .5s cubic-bezier(.2,.8,.3,1.1);}
-  .rod{position:absolute;top:24px;height:16px;background:#5b7290;border-radius:2px;transition:left .35s,width .35s;}
-  .knob{position:absolute;top:14px;width:26px;height:36px;background:#5b7290;border-radius:8px;transition:left .35s;}
+  .ball{position:absolute;left:6px;top:22px;width:18px;height:18px;border-radius:50%;background:#ffb703;box-shadow:0 2px 0 #c47b00;transition:left .5s cubic-bezier(.2,.8,.3,1.1),opacity .5s;}
+  .rod{position:absolute;top:50px;height:16px;background:#5b7290;border-radius:2px;transition:left .35s,width .35s;}
+  .knob{position:absolute;top:40px;width:26px;height:36px;background:#5b7290;border-radius:8px;transition:left .35s;}
   .stepper{display:inline-flex;align-items:center;gap:8px;background:#eef6ff;border-radius:12px;padding:4px;}
   .stepper button{border:none;width:34px;height:34px;border-radius:9px;background:var(--sky);color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #2b7bb0;}
   .stepper button:active{transform:translateY(2px);box-shadow:none;}
@@ -88,7 +94,9 @@
 
       <div class="syringe-wrap">
         <div class="syringe">
+          <div class="ticks" id="ticks"></div>
           <div class="barrel"><div class="fill" id="fill"></div><div class="ball" id="ball">⚪</div></div>
+          <div class="plate" id="plate"></div>
           <div class="rod" id="rod"></div>
           <div class="knob" id="knob"></div>
         </div>
@@ -99,8 +107,9 @@
         <div class="stepper"><button onclick="chgPush(-1)">－</button><span class="num" id="pNum">0</span><button onclick="chgPush(1)">＋</button></div>
       </div>
 
+      <div class="row" style="justify-content:center"><span class="readout">📏 目もり：おす前 20mL → いま <span id="mlNow">20</span>mL</span></div>
       <div class="meterrow">
-        <div class="lbl"><span>体積（大きさ）</span><span id="volLbl">100</span></div>
+        <div class="lbl"><span>体積（目もり）</span><span id="volLbl">20mL</span></div>
         <div class="meter"><div class="bar vol" id="volBar" style="width:100%;"></div></div>
       </div>
       <div class="meterrow">
@@ -165,25 +174,25 @@
   var material='air', push=0, ruleSeen=false, made=0;
   var nA=2, nB=6;
 
-  function volumeFor(mat,p){ return mat==='air' ? Math.max(28, 100 - p*8) : 100; }
+  // ★2026-11-30 目もり（mL）を つけた（保護者：ラボに 目もりが ない）。先（玉）が 左、ピストンは 右から 入る
+  function mlFor(mat,p){ return mat==='air' ? Math.max(6, 20 - p*2) : 20; }
+  function volumeFor(mat,p){ return mlFor(mat,p)*5; }
   function resistFor(mat,p){ if(mat==='water') return p>0?96:0; return Math.min(92, p*10); }
+  var INNER=212;
+  (function(){ var t=document.getElementById("ticks"), h=""; for(var m=0;m<=20;m++){ var x=INNER*m/20; h+='<i style="left:'+x+'px;height:'+(m%5===0?9:5)+'px"></i>'; if(m%5===0) h+='<b style="left:'+x+'px">'+m+'</b>'; } t.innerHTML=h+'<span class="u">mL</span>'; })();
 
   function renderSyringe(){
-    var vol = volumeFor(material, push);
+    var ml = mlFor(material, push), vol = volumeFor(material, push);
     var res = resistFor(material, push);
-    var barrelW = 220, pistonTravel = barrelW*0.62; // ピストンが動ける範囲
-    var pistonX;
-    if(material==='air'){
-      pistonX = 4 + (pistonTravel * (100 - vol) / 72); // ちぢむ分だけ ピストンが 入りこむ
-    } else {
-      pistonX = 4; // 水は まったく 動かない
-    }
-    document.getElementById("fill").style.width = vol + "%";
+    var fw = INNER*ml/20;
+    document.getElementById("fill").style.width = fw + "px";
     document.getElementById("fill").className = "fill" + (material==='water' ? " water" : "");
-    document.getElementById("rod").style.left = (barrelW + pistonX) + "px";
-    document.getElementById("rod").style.width = (60 - pistonX*0.5) + "px";
-    document.getElementById("knob").style.left = (barrelW + pistonX + 55 - pistonX*0.5) + "px";
-    document.getElementById("volLbl").textContent = vol;
+    document.getElementById("plate").style.left = (4+fw) + "px";
+    document.getElementById("rod").style.left = (12+fw) + "px";
+    document.getElementById("rod").style.width = "80px";
+    document.getElementById("knob").style.left = (88+fw) + "px";
+    document.getElementById("volLbl").textContent = ml + "mL";
+    document.getElementById("mlNow").textContent = ml;
     document.getElementById("volBar").style.width = vol + "%";
     document.getElementById("resLbl").textContent = res;
     document.getElementById("resBar").style.width = res + "%";
@@ -193,12 +202,12 @@
     var fireBtn = document.getElementById("fireBtn");
     if(material==='air'){
       if(push===0){ b.innerHTML="『＋』を おして、空気を 押しちぢめてみよう！"; }
-      else { b.innerHTML="空気の 体積は "+vol+"！ 手ごたえは "+res+"。押しちぢめるほど、<b>元にもどろうとする力</b>が つよく なるね！"; }
+      else { b.innerHTML="空気の 体積は 20mL → <b>"+ml+"mL</b>！ 小さく なった！ 手ごたえは "+res+"。押しちぢめるほど、<b>元にもどろうとする力</b>が つよく なるね！"; }
       fireBtn.disabled = push < 2;
       if(push>=6){ ruleSeen=true; toRule.disabled=false; toRule.textContent="ひみつを 見つけた！ つぎへ →"; }
     } else {
       if(push===0){ b.innerHTML="こんどは 水で ためそう。『＋』を おして、水を 押しちぢめてみよう！"; }
-      else { b.innerHTML="あれ！？ 体積は "+vol+"の まま、ぜんぜん かわらない！ 水は どんなに おしても <b>押しちぢめられない</b>んだ！"; ruleSeen=true; toRule.disabled=false; toRule.textContent="ひみつを 見つけた！ つぎへ →"; }
+      else { b.innerHTML="あれ！？ 体積は <b>20mL</b> の まま、ぜんぜん かわらない！ 水は どんなに おしても <b>押しちぢめられない</b>んだ！"; ruleSeen=true; toRule.disabled=false; toRule.textContent="ひみつを 見つけた！ つぎへ →"; }
       fireBtn.disabled = true;
     }
   }
@@ -217,8 +226,9 @@
     renderSyringe();
   };
   window.fireBall=function(){
-    var dist = 20 + push*22;
-    document.getElementById("ball").style.left = dist + "px";
+    var dist = 20 + push*22, bl=document.getElementById("ball");
+    bl.style.left = (-dist) + "px"; bl.style.opacity = "0";
+    setTimeout(function(){ bl.style.transition="none"; bl.style.left="6px"; bl.style.opacity="1"; void bl.offsetWidth; bl.style.transition=""; }, 1400);
     document.getElementById("b1").innerHTML = "🚀 ポン！ 押す力 "+push+"で、玉は 遠くまで 飛んだ！ 押しちぢめるほど、玉を とばす パワーが 大きくなるんだね！";
   };
 
