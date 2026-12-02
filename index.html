@@ -3444,7 +3444,10 @@ window.loadGameLocal = function() {
 //   ext行を読み込めたことを確認できた（saveExtLoadedFor===playerId）ときだけ分割保存し、
 //   それまでは従来どおり1行にまとめて保存する（＝空/古いext行で履歴を上書きしない安全側）。
 window.SAVE_EXT_SUFFIX = "__ext";
-window.SAVE_EXT_FIELDS = ["kotoba", "kotobaStar", "speedRev", "answerDaily", "answerLogs", "aiGeneratedQuizzes", "fastMasteredQids", "detectiveSeenIds", "clearedQuestionQids", "yokattaLog", "whyLog"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
+window.SAVE_EXT_FIELDS = ["kotoba", "kotobaStar", "speedRev", "answerDaily", "answerLogs", "aiGeneratedQuizzes", "fastMasteredQids", "detectiveSeenIds", "clearedQuestionQids", "yokattaLog", "whyLog",
+  // ★2026-12-03 りおの 本体行が 50,000字に とどき SAVE が 失敗（11/30 朝から 止まって いた）→ 本体行を 軽く する ため ext行へ。
+  //   ほかの 子の 行を 読む 機能（sozo・シール・サバイバル・ほごしゃレポート）が 使わない もの だけ。移した 直後は ext行に まだ 無いので、本体行の 値が そのまま 使われる（loadExtSaveData は ext に ある ときだけ 上書き）。
+  "islandBuildLog", "stageQuestionCounts", "thinkBonusLog", "battleHistory", "lastContentRefreshLoopCount", "knowledgeCards", "masterCheck", "reviewDates"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
 window.SAVE_SAFE_LIMIT = 42000; // 1セル50,000文字制限に対して余白を持たせた、1行あたりの上限
 window.saveExtLoadedFor = null;
 // ★2026-09-23追加：「削っても実害が小さい＝履歴・分析用・再生成可能なデータ」だけを優先度順に、
@@ -3503,6 +3506,16 @@ window.buildSplitSavePayloads = function (data) {
     delete core[k];
   });
   window.trimSaveObjectToLimit(ext, window.SAVE_SAFE_LIMIT);
+  // ★2026-12-03 本体行の 大きさ みはり：45,000字を こえたら 1日1回 log_db に 知らせる（50,000字で SAVE が 失敗する）
+  try {
+    const coreLen = JSON.stringify(core).length, extLen = JSON.stringify(ext).length;
+    window._lastSaveSizes = { core: coreLen, ext: extLen };
+    const dk = new Date().toISOString().slice(0, 10);
+    if ((coreLen > 45000 || extLen > 47000) && window._saveSizeWarnDay !== dk && typeof window.syncWithGoogleSpreadsheet === "function") {
+      window._saveSizeWarnDay = dk;
+      window.syncWithGoogleSpreadsheet("LOG", { stage: "⚠️セーブが大きい", msg: "本体 " + coreLen + "字・ext " + extLen + "字（1セル 50,000字まで）" });
+    }
+  } catch (e) {}
   return { core: core, ext: ext };
 };
 // ext行を読み込み、本体に合流させる。ext行にまだ履歴が無い（作られたばかりの行）場合は、本体行の履歴をそのまま使う。

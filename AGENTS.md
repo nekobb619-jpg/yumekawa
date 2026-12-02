@@ -426,3 +426,4 @@
 - 2026-12-01 papa-mission 確認ずみ No.55（クイズ：骨の 成長）。
 - 2026-12-02 理科テスト「物の 体積と 温度」知識 70／思考 40（水を あたためると 下がる・冷やすと 大きく なる・金ぞくの 変わり方は 空気や 水より 大きい・まとめ「全部 大きい」が ×）→ にてることば id19（いちばん 変わるのは 空気⇔金ぞく）・id20（水を 冷やすと 小さく⇔大きく）。前の 単元「おしても 水は 変わらない」と「温度では 水も 少し 変わる」の 混ざりに 注意。
 - 2026-12-02 papa-mission 確認ずみ No.56（英語 疑問詞）。
+- 2026-12-03 💾 りおの player_db 本体行が 49,825字（11/30 07:16 の SAVE が 最後）→ 50,000字 制限で SAVE 失敗。SAVE_EXT_FIELDS に islandBuildLog・stageQuestionCounts・thinkBonusLog・battleHistory・lastContentRefreshLoopCount・knowledgeCards・masterCheck・reviewDates を 追加（本体 やく 34,500字・ext やく 29,800字 の 見こみ）。ほかの 子の 行を 読む 機能（sozo・シール帳・サバイバル・ほごしゃレポート）が 使う もの（sozo・sticker・survivalBestScore・pts/q など）は 本体に のこす。buildSplitSavePayloads に 大きさ みはり（本体 45,000字・ext 47,000字 を こえたら LOG「⚠️セーブが大きい」1日1回、window._lastSaveSizes）。未同期の 端末データは 次の 起動で 端末を 優先して 送られる（unsynced フラグ）。
