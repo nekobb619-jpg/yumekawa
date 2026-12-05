@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おみやげ算 面積パズル ラボ 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-05追加（保護者：自学 No.58 の「おみやげ算」を ラボに。27×53 の ような かけ算も 面積の パズルで、100×100 など 大きい ところから 引くも）。
+     ① おみやげ算：□×□ の 正方形の 下の 帯（たて d・よこ □−d）を 右に うつす → (□＋d)×(□−d)＋d×d。
+     ② 面積パズル：□×△ を「10ずつ 分ける（4まい）」か「大きく して 引く」で。
+     ③ チャレンジ 5問（答えを 入れて、もう ひとつの やり方で たしかめ）。セーブ・GAS なし。平方（2回 かける）＝ 面積の m²・cm² と 同じ ことば。 -->
+<style>
+  :root { --ink: #3b2f52; --sub: #6b5d7a; --pink: #db2777; --line: #e9d5ff; --a: #fbcfe8; --b: #fde68a; --c: #bfdbfe; --d: #bbf7d0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #fdf2f8; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 10px; line-height: 1.6; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  button { font: inherit; }
+  .tabs button, .pl button { font-weight: 900; font-size: 13.5px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 2px solid #fbcfe8; background: #fff; color: #9d174d; cursor: pointer; }
+  .tabs button[aria-pressed="true"], .pl button[aria-pressed="true"] { background: #db2777; color: #fff; border-color: #db2777; }
+  .pl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  .row label { min-width: 92px; }
+  .step { display: inline-flex; align-items: center; gap: 4px; }
+  .step button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #faf5ff; font-weight: 900; font-size: 18px; cursor: pointer; color: var(--ink); }
+  .step output { min-width: 44px; text-align: center; font-size: 20px; font-weight: 900; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: #db2777; }
+  .big { text-align: center; font-size: 19px; font-weight: 900; margin: 8px 0 2px; line-height: 1.6; } .big b { color: var(--pink); }
+  .hint { font-size: 12.5px; color: var(--sub); }
+  button.go { font-weight: 900; border: none; border-radius: 14px; padding: 10px 16px; min-height: 44px; color: #fff; background: linear-gradient(135deg, #f59e0b, #ec4899); cursor: pointer; }
+  svg { display: block; margin: 6px auto 0; width: 100%; max-width: 420px; height: auto; touch-action: manipulation; }
+  svg text { font-family: 'Zen Maru Gothic', sans-serif; font-weight: 800; }
+  .mv { transition: transform .9s cubic-bezier(.4,.1,.2,1); transform-box: view-box; }
+  .ans { font-size: 22px; width: 130px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--line); font-weight: 900; font-family: inherit; }
+  .msg { min-height: 2.4em; margin-top: 6px; } .msg b { color: var(--pink); }
+  .ok { color: #15803d; } .ng { color: #b91c1c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎁 おみやげ算 面積パズル ラボ</h1>
+  <div class="lead">かけ算は 長方形の 面積。形を 切って うごかしたり、大きく してから 引いたり すると、むずかしい かけ算が かんたんな かけ算に かわるよ。「平方」は 同じ 数を 2回 かける こと（m² も 1m×1m の 正方形）。</div>
+  <div class="card"><div class="tabs" id="tabs" role="group" aria-label="ラボ">
+    <button type="button" data-t="0" aria-pressed="true">🎁 おみやげ算</button><button type="button" data-t="1" aria-pressed="false">🧩 どんな かけ算も</button><button type="button" data-t="2" aria-pressed="false">✏️ チャレンジ</button></div></div>
+  <div id="view"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var view = document.getElementById("view"), tab = 0;
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) { return String(n); }
+
+  /* ===== ① おみやげ算 ===== */
+  var A = { a: 16, d: 6, moved: false };
+  function stepper(id, label, val) {
+    return '<div class="row"><label>' + label + '</label><span class="step"><button type="button" data-s="' + id + '" data-v="-1" aria-label="へらす">−</button><output id="' + id + '">' + val + '</output><button type="button" data-s="' + id + '" data-v="1" aria-label="ふやす">＋</button></span></div>';
+  }
+  function omiyageSvg() {
+    var a = A.a, d = A.d, W = a + d, s = 380 / Math.max(W, a);
+    var ad = a - d;
+    var g = '<svg viewBox="-34 -26 ' + (W * s + 70) + ' ' + (a * s + 60) + '" role="img" aria-label="おみやげ算の 図">';
+    // 上の 長方形（たて a−d・よこ a）
+    g += '<rect x="0" y="0" width="' + a * s + '" height="' + ad * s + '" fill="var(--a)" stroke="#9d174d" stroke-width="2"/>';
+    g += '<text x="' + a * s / 2 + '" y="' + ad * s / 2 + '" text-anchor="middle" dominant-baseline="middle" font-size="16">' + ad + '×' + a + '</text>';
+    // かど d×d
+    g += '<rect x="' + ad * s + '" y="' + ad * s + '" width="' + d * s + '" height="' + d * s + '" fill="var(--c)" stroke="#1d4ed8" stroke-width="2"/>';
+    if (d * s > 26) g += '<text x="' + (ad + d / 2) * s + '" y="' + (ad + d / 2) * s + '" text-anchor="middle" dominant-baseline="middle" font-size="13">' + d + '×' + d + '</text>';
+    // おみやげ（下の 帯：たて d・よこ a−d）→ 右へ 90°
+    var tr = A.moved ? 'translate(' + (a + d) * s + 'px,0px) rotate(90deg)' : 'translate(0px,' + ad * s + 'px) rotate(0deg)';
+    g += '<g class="mv" style="transform:' + tr + ';transform-origin:0 0"><rect x="0" y="0" width="' + ad * s + '" height="' + d * s + '" fill="var(--b)" stroke="#b45309" stroke-width="2"/>';
+    g += '<text x="' + ad * s / 2 + '" y="' + d * s / 2 + '" text-anchor="middle" dominant-baseline="middle" font-size="13">🎁 ' + d + '×' + ad + '</text></g>';
+    // 辺の 数
+    g += '<text x="' + a * s / 2 + '" y="-8" text-anchor="middle" font-size="14">' + a + '</text>';
+    g += '<text x="-8" y="' + a * s / 2 + '" text-anchor="end" font-size="14">' + a + '</text>';
+    if (A.moved) {
+      g += '<text x="' + (a + d / 2) * s + '" y="-8" text-anchor="middle" font-size="13" fill="#b45309">＋' + d + '</text>';
+      g += '<line x1="0" y1="' + (ad * s + 4) + '" x2="' + (a + d) * s + '" y2="' + (ad * s + 4) + '" stroke="#db2777" stroke-width="3" stroke-dasharray="6 4"/>';
+    }
+    return g + '</svg>';
+  }
+  function renderA() {
+    var a = A.a, d = A.d, ad = a - d;
+    var f = A.moved
+      ? '(' + a + '＋' + d + ')×(' + a + '−' + d + ')＋' + d + '×' + d + '<br>＝ ' + (a + d) + '×' + ad + '＋' + d * d + ' ＝ ' + (a + d) * ad + '＋' + d * d + ' ＝ <b>' + a * a + '</b>'
+      : a + '×' + a + ' ＝ ？<br><span class="hint">下の 🎁（たて ' + d + '・よこ ' + ad + '）を 右に うつすと…</span>';
+    view.innerHTML = '<div class="card">' + stepper("sa", "かける 数", a) + stepper("sd", "🎁 の はば", d) +
+      '<div class="pl"><button type="button" id="easy1">きりのいい 数に（−' + (a % 10 || 10) + '）</button><button type="button" id="easy2">きりのいい 数に（＋' + ((10 - a % 10) % 10 || 10) + '）</button></div>' +
+      omiyageSvg() + '<div class="big">' + f + '</div>' +
+      '<div class="row" style="justify-content:center"><button type="button" class="go" id="mv">' + (A.moved ? '↩️ もとに もどす' : '🎁 おみやげを 右へ うつす') + '</button></div>' +
+      '<div class="hint">🎁 を うつしても 面積は かわらない。でも 1まいの 長方形が「' + (a + d) + '×' + ad + '」に なって、のこりの 小さい 正方形 ' + d + '×' + d + ' を たせば おしまい。' + ad + ' や ' + (a + d) + ' が 10・20・30… だと 計算が らく！</div></div>';
+  }
+  function setA(k, v) {
+    if (k === "a") { A.a = Math.max(11, Math.min(99, v)); if (A.d >= A.a) A.d = A.a - 1; }
+    else A.d = Math.max(1, Math.min(Math.min(15, A.a - 1), v));
+    A.moved = false; renderA();
+  }
+
+  /* ===== ② どんな かけ算も ===== */
+  var B = { a: 27, b: 53, m: 0 };
+  function tens(n) { return Math.floor(n / 10) * 10; }
+  function puzzleSvg() {
+    var a = B.a, b = B.b, s, g;
+    if (B.m === 0) {
+      var a1 = tens(a), a2 = a - a1, b1 = tens(b), b2 = b - b1;
+      s = 380 / Math.max(a, b);
+      g = '<svg viewBox="-34 -26 ' + (a * s + 60) + ' ' + (b * s + 50) + '" role="img" aria-label="10ずつ 分けた 面積の 図">';
+      var parts = [[0, 0, a1, b1, "var(--a)"], [a1, 0, a2, b1, "var(--b)"], [0, b1, a1, b2, "var(--c)"], [a1, b1, a2, b2, "var(--d)"]];
+      parts.forEach(function (p) {
+        if (p[2] <= 0 || p[3] <= 0) return;
+        g += '<rect x="' + p[0] * s + '" y="' + p[1] * s + '" width="' + p[2] * s + '" height="' + p[3] * s + '" fill="' + p[4] + '" stroke="#6b21a8" stroke-width="2"/>';
+        if (p[2] * s > 30 && p[3] * s > 18) g += '<text x="' + (p[0] + p[2] / 2) * s + '" y="' + (p[1] + p[3] / 2) * s + '" text-anchor="middle" dominant-baseline="middle" font-size="' + (p[2] * s > 70 ? 15 : 11) + '">' + p[2] * p[3] + '</text>';
+      });
+      g += '<text x="' + a1 * s / 2 + '" y="-8" text-anchor="middle" font-size="13">' + a1 + '</text>';
+      if (a2) g += '<text x="' + (a1 + a2 / 2) * s + '" y="-8" text-anchor="middle" font-size="13">' + a2 + '</text>';
+      g += '<text x="-6" y="' + b1 * s / 2 + '" text-anchor="end" font-size="13">' + b1 + '</text>';
+      if (b2) g += '<text x="-6" y="' + (b1 + b2 / 2) * s + '" text-anchor="end" dominant-baseline="middle" font-size="13">' + b2 + '</text>';
+      return g + '</svg>';
+    }
+    // 大きく して 引く：a を 上の きりのいい 数 A に
+    var Aa = Math.ceil(a / 10) * 10; if (Aa === a) Aa = a + 10;
+    var ex = Aa - a; s = 380 / Math.max(Aa, b);
+    g = '<svg viewBox="-34 -26 ' + (Aa * s + 60) + ' ' + (b * s + 50) + '" role="img" aria-label="大きく して 引く 面積の 図"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fee2e2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#f87171" stroke-width="3"/></pattern></defs>';
+    g += '<rect x="0" y="0" width="' + a * s + '" height="' + b * s + '" fill="var(--a)" stroke="#6b21a8" stroke-width="2"/>';
+    g += '<rect x="' + a * s + '" y="0" width="' + ex * s + '" height="' + b * s + '" fill="url(#hz)" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4"/>';
+    g += '<text x="' + a * s / 2 + '" y="' + b * s / 2 + '" text-anchor="middle" dominant-baseline="middle" font-size="15">' + a + '×' + b + '</text>';
+    g += '<text x="' + (a + ex / 2) * s + '" y="' + b * s / 2 + '" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#b91c1c">−' + ex * b + '</text>';
+    g += '<text x="' + Aa * s / 2 + '" y="-8" text-anchor="middle" font-size="13">' + Aa + '（' + a + '＋' + ex + '）</text>';
+    g += '<text x="-6" y="' + b * s / 2 + '" text-anchor="end" dominant-baseline="middle" font-size="13">' + b + '</text>';
+    return g + '</svg>';
+  }
+  function renderB() {
+    var a = B.a, b = B.b, f;
+    if (B.m === 0) {
+      var a1 = tens(a), a2 = a - a1, b1 = tens(b), b2 = b - b1;
+      f = a + '×' + b + ' ＝ ' + [a1 * b1, a2 * b1, a1 * b2, a2 * b2].filter(function (x) { return x; }).join('＋') + ' ＝ <b>' + a * b + '</b>';
+    } else {
+      var Aa = Math.ceil(a / 10) * 10; if (Aa === a) Aa = a + 10;
+      f = a + '×' + b + ' ＝ ' + Aa + '×' + b + '−' + (Aa - a) + '×' + b + '<br>＝ ' + Aa * b + '−' + (Aa - a) * b + ' ＝ <b>' + a * b + '</b>';
+    }
+    view.innerHTML = '<div class="card">' + stepper("ba", "よこ", a) + stepper("bb", "たて", b) +
+      '<div class="pl" role="group" aria-label="やり方"><button type="button" data-m="0" aria-pressed="' + (B.m === 0) + '">✂️ 10ずつ 分ける</button><button type="button" data-m="1" aria-pressed="' + (B.m === 1) + '">➖ 大きく して 引く</button></div>' +
+      puzzleSvg() + '<div class="big">' + f + '</div>' +
+      '<div class="hint">' + (B.m === 0 ? '10の まとまりと ばらで 4まいに 分けると、1まい 1まいは かんたんな かけ算。筆算で やって いる ことも じつは これ！' : 'きりのいい 数まで 大きく して かけてから、はみ出た ぶん（しましま）を 引く。98×53 や 99×99 の ように 100 に 近い ときに とくに らく！') + '</div>' +
+      '<div class="pl"><button type="button" class="ex" data-x="27,53">27×53</button><button type="button" class="ex" data-x="98,53">98×53</button><button type="button" class="ex" data-x="99,99">99×99</button><button type="button" class="ex" data-x="16,16">16×16</button></div></div>';
+  }
+  function setB(k, v) { B[k] = Math.max(11, Math.min(99, v)); renderB(); }
+
+  /* ===== ③ チャレンジ ===== */
+  var C = null;
+  function newChallenge() {
+    var qs = [], kinds = ["sq", "sq", "any", "near", "any"];
+    kinds.forEach(function (k) {
+      var a, b;
+      if (k === "sq") { a = [12, 13, 14, 15, 17, 18, 21, 23, 24, 25, 32, 35, 45][Math.floor(Math.random() * 13)]; b = a; }
+      else if (k === "near") { a = 95 + Math.floor(Math.random() * 5); b = 12 + Math.floor(Math.random() * 40); }
+      else { a = 12 + Math.floor(Math.random() * 30); b = 21 + Math.floor(Math.random() * 40); }
+      qs.push({ a: a, b: b, k: k });
+    });
+    C = { qs: qs, i: 0, ok: 0, done: false, tried: 0 };
+  }
+  function hintFor(q) {
+    if (q.k === "sq") { var d = q.a % 10; return '🎁 おみやげ算：(' + q.a + '＋' + d + ')×' + (q.a - d) + '＋' + d + '×' + d; }
+    if (q.k === "near") { return '➖ 大きく して 引く：100×' + q.b + '−' + (100 - q.a) + '×' + q.b; }
+    var a1 = tens(q.a), b1 = tens(q.b); return '✂️ 10ずつ：' + a1 + '×' + b1 + '＋' + (q.a - a1) + '×' + b1 + '＋' + a1 + '×' + (q.b - b1) + '＋' + (q.a - a1) + '×' + (q.b - b1);
+  }
+  function renderC() {
+    if (!C) newChallenge();
+    if (C.done) {
+      view.innerHTML = '<div class="card"><div class="big">' + C.ok + ' / 5 もん せいかい！</div><div class="hint">できた やり方は 自学ノートに 図で かいて みよう（No.58 みたいに）。</div><div class="row" style="justify-content:center"><button type="button" class="go" id="again">もう いちど</button></div></div>';
+      return;
+    }
+    var q = C.qs[C.i];
+    view.innerHTML = '<div class="card"><div class="hint">' + (C.i + 1) + ' / 5 もん</div><div class="big">' + q.a + ' × ' + q.b + ' ＝ ？</div>' +
+      '<div class="row" style="justify-content:center"><input class="ans" id="ans" type="number" inputmode="numeric" aria-label="こたえ"><button type="button" class="go" id="chk">こたえあわせ</button></div>' +
+      '<div class="row" style="justify-content:center"><button type="button" id="hb" style="min-height:44px;border-radius:12px;border:2px solid var(--line);background:#faf5ff;font-weight:800;padding:6px 12px;cursor:pointer">💡 やり方の ヒント</button></div>' +
+      '<div class="msg" id="msg" aria-live="polite"></div></div>';
+  }
+  function checkC() {
+    var q = C.qs[C.i], v = parseInt(($("ans").value || "").trim(), 10), m = $("msg");
+    if (isNaN(v)) { m.innerHTML = '数を 入れてね'; return; }
+    var right = q.a * q.b;
+    if (v === right) {
+      if (!C.tried) C.ok++;
+      m.innerHTML = '<span class="ok">⭕ せいかい！</span><br>たしかめ：' + hintFor(q) + ' ＝ <b>' + right + '</b><br><button type="button" class="go" id="nx" style="margin-top:6px">つぎへ</button>';
+    } else {
+      C.tried++;
+      var big = Math.abs(v - right) > right / 2;
+      m.innerHTML = '<span class="ng">もう すこし！</span> ' + (big ? 'だいたいの 大きさは？ ' + tens(q.a) + '×' + tens(q.b) + '＝' + tens(q.a) * tens(q.b) + ' より 少し 大きい くらい。' : '近い！ 1まい 1まいの 面積を たしかめて みよう。') + '<br><span class="hint">' + hintFor(q) + '</span>';
+    }
+  }
+
+  function render() {
+    [].forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.t === tab)); });
+    if (tab === 0) renderA(); else if (tab === 1) renderB(); else renderC();
+  }
+  document.getElementById("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; tab = +b.dataset.t; render(); });
+  view.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.s) {
+      var dv = +b.dataset.v;
+      if (b.dataset.s === "sa") setA("a", A.a + dv); else if (b.dataset.s === "sd") setA("d", A.d + dv);
+      else if (b.dataset.s === "ba") setB("a", B.a + dv); else if (b.dataset.s === "bb") setB("b", B.b + dv);
+      return;
+    }
+    if (b.id === "mv") { A.moved = !A.moved; var keep = A.moved; renderA(); return; }
+    if (b.id === "easy1") { A.d = Math.min(A.a % 10 || 10, A.a - 1); A.moved = false; renderA(); return; }
+    if (b.id === "easy2") { A.d = Math.min((10 - A.a % 10) % 10 || 10, 15); A.moved = false; renderA(); return; }
+    if (b.dataset.m) { B.m = +b.dataset.m; renderB(); return; }
+    if (b.classList.contains("ex")) { var x = b.dataset.x.split(","); B.a = +x[0]; B.b = +x[1]; renderB(); return; }
+    if (b.id === "chk") { checkC(); return; }
+    if (b.id === "hb") { $("msg").innerHTML = '<span class="hint">' + hintFor(C.qs[C.i]) + '</span>'; C.tried++; return; }
+    if (b.id === "nx") { C.i++; C.tried = 0; if (C.i >= 5) C.done = true; renderC(); return; }
+    if (b.id === "again") { newChallenge(); renderC(); return; }
+  });
+  view.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "ans") checkC(); });
+  render();
+})();
+</script>
+</body>
+</html>
