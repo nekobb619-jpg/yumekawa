@@ -10,6 +10,7 @@
      ② 面積パズル：□×△ を「10ずつ 分ける（4まい）」か「大きく して 引く」で。
      ③ チャレンジ 5問（答えを 入れて、もう ひとつの やり方で たしかめ）。
      ④ つるかめ 面積図（2026-12-07 保護者：つるかめ算を 面積図で。なぜ 最初に「ぜんぶ 〇〇だったら」を 考えるのかも）：たて＝1こ の ねだん・よこ＝こ数・面積＝代金。
+        いつも 上に「🧠 作戦：わからない ものを 1つに へらす」カード（保護者：これ 大事だから ラボで しっかり）。さいごに 作戦が 使える 問題を えらぶ（ツルカメ）。
         ぜんぶ 高い ほう（または 安い ほう）に そろえる → 本当との ちがい → 1こ かえると いくら ちがう → こ数 → たしかめ を 1つずつ えらぶ。セーブ・GAS なし。平方（2回 かける）＝ 面積の m²・cm² と 同じ ことば。 -->
 <style>
   :root { --ink: #3b2f52; --sub: #6b5d7a; --pink: #db2777; --line: #e9d5ff; --a: #fbcfe8; --b: #fde68a; --c: #bfdbfe; --d: #bbf7d0; }
@@ -206,7 +207,8 @@
       a = [10, 20, 30, 40, 60][Math.floor(Math.random() * 5)]; b = a + [10, 20, 30, 40][Math.floor(Math.random() * 4)];
       n = 10 + Math.floor(Math.random() * 41); c = 1 + Math.floor(Math.random() * (n - 1)); nm = NAMES[Math.floor(Math.random() * NAMES.length)];
     }
-    K = { a: a, b: b, n: n, c: c, T: a * c + b * (n - c), nm: nm, base: "hi", step: 0, msg: "" };
+    K = { a: a, b: b, n: n, c: c, T: a * c + b * (n - c), nm: nm, base: "hi", step: 0, msg: "", transfer: false };
+    TRANSFER_ORDER = [0, 1, 2]; for (var ti = 2; ti > 0; ti--) { var tj = Math.floor(Math.random() * (ti + 1)), tt = TRANSFER_ORDER[ti]; TRANSFER_ORDER[ti] = TRANSFER_ORDER[tj]; TRANSFER_ORDER[tj] = tt; }
   }
   function kSvg() {
     var hi = K.base === "hi", a = K.a, b = K.b, n = K.n, c = K.c, d = n - c;
@@ -240,6 +242,13 @@
     g += '<text x="' + W / 2 + '" y="-12" text-anchor="middle" font-size="13">ぜんぶで ' + n + 'こ</text>';
     return g + '</svg>';
   }
+  // 作戦の つかいみち（正解 0、ほかは 作戦を 使わない もの）
+  var TRANSFER = [
+    ["ツルと カメが あわせて 10ぴき、足は ぜんぶで 28本。ツルは 何わ？（ぜんぶ ツルなら 足は 20本…）", 1, "ぜんぶ ツルと 決めると 足は 20本。本当は 28本で 8本 多い。カメ 1ぴきで 足が 2本 ふえるから、カメは 8÷2＝4ひき、ツルは 6わ。同じ 作戦！"],
+    ["35＋48 を 計算する", 0, "これは わからない ものが ない ふつうの たし算。作戦は いらない。"],
+    ["正方形の 1辺が 6cm。面積は？", 0, "わかって いる 数で すぐ 計算 できる。作戦は いらない。"]
+  ];
+  var TRANSFER_ORDER = [0, 1, 2].sort(function () { return 0; });
   function kChoices(right, near) {
     var set = [right], tries = 0;
     while (set.length < 3 && tries < 40) { var v = near[tries % near.length]; if (v > 0 && set.indexOf(v) < 0) set.push(v); tries++; }
@@ -250,8 +259,8 @@
     var hi = K.base === "hi", a = K.a, b = K.b, n = K.n, c = K.c, d = n - c, top = hi ? b : a, all = top * n, diff = Math.abs(all - K.T), per = b - a, ans = hi ? c : d;
     var who = hi ? K.nm[1] : K.nm[0], other = hi ? K.nm[0] : K.nm[1];
     var S = [
-      { q: 'なぜ 最初に「ぜんぶ ' + who + 'だったら？」と 考えるの？', ch: ["わからない 数が 2つ だと 計算 できない。ぜんぶ 同じに すれば わからない ものが なくなる", who + "の ほうが 多いと 決まって いるから", "ちがう 答えが 出ても よいから"], ok: 0,
-        why: 'わからない ものが「' + K.nm[0] + 'の 数」と「' + K.nm[1] + 'の 数」の 2つ ある。ぜんぶ ' + who + 'と 決めて しまえば、かけ算 1回で 代金が 出る。そこから 本当との ちがいを 見て、1こずつ もどして いけば いい（わからない ものを 1つに へらす 作戦）。' },
+      { q: 'なぜ 最初に「ぜんぶ ' + who + 'だったら？」と 考えるの？', ch: ["わからない 数が 2つ だと 計算 できないので、1つに へらす ため", who + "の ほうが 多いと、問題に 書いて あるから", "ぜんぶ 同じに すると、そのまま 答えが 出るから"], ok: 0,
+        why: 'わからない ものが「' + K.nm[0] + 'の 数」と「' + K.nm[1] + 'の 数」の 2つ ある。ぜんぶ ' + who + 'と 決めて しまえば、かけ算 1回で 代金が 出る。そこから 本当との ちがいを 見て、1こずつ もどして いけば いい→ これが「🧠 わからない ものを 1つに へらす」作戦。' },
       { q: 'ぜんぶ ' + who + '（' + top + '円）だったら、代金は？', nums: kChoices(all, [all + top, all - top * 10, top + n]), ok: all, why: top + '×' + n + '＝' + all + '円。面積図では 大きな 長方形 1つ。' },
       { q: '本当は ' + K.T + '円。ちがいは 何円？', nums: kChoices(diff, [diff + 100, Math.abs(diff - 50) || diff + 50, K.T]), ok: diff, why: (hi ? all + '−' + K.T : K.T + '−' + all) + '＝' + diff + '円。しましまの ところが ちがいの 面積。' },
       { q: who + ' 1こを ' + other + 'に かえると、何円 ' + (hi ? 'へる' : 'ふえる') + '？', nums: kChoices(per, [a, b, per + 10]), ok: per, why: b + '−' + a + '＝' + per + '円。しましまの たての 長さ。' },
@@ -265,14 +274,24 @@
     var st = kStep(), done = K.step >= 6;
     var head = '<div class="big" style="font-size:16px">1こ ' + K.a + '円の ' + K.nm[0] + 'と 1こ ' + K.b + '円の ' + K.nm[1] + 'を あわせて ' + K.n + 'こ 買ったら ' + K.T + '円。それぞれ 何こ？</div>';
     var body = '';
-    if (done) body = '<div class="big">' + K.nm[0] + ' <b>' + K.c + 'こ</b>・' + K.nm[1] + ' <b>' + (K.n - K.c) + 'こ</b></div><div class="hint">ぜんぶ ' + (K.base === "hi" ? K.nm[1] : K.nm[0]) + 'に そろえて → ちがい → 1こで かわる 金がく → こ数。反対（ぜんぶ ' + (K.base === "hi" ? K.nm[0] : K.nm[1]) + '）から 考えても 同じ 答えに なるよ。ためして みよう！</div>';
+    if (done && !K.transfer) {
+      body = '<div class="big">' + K.nm[0] + ' <b>' + K.c + 'こ</b>・' + K.nm[1] + ' <b>' + (K.n - K.c) + 'こ</b></div>' +
+        '<div style="font-weight:900;margin:6px 0">🧠 さいごに：「わからない ものを 1つに へらす」作戦が 使えるのは どれ？</div><div class="pl">';
+      TRANSFER_ORDER.forEach(function (i) { body += '<button type="button" class="kt" data-t2="' + i + '" style="border-radius:12px;text-align:left">' + TRANSFER[i][0] + '</button>'; });
+      body += '</div>';
+    } else if (done) body = '<div class="big">' + K.nm[0] + ' <b>' + K.c + 'こ</b>・' + K.nm[1] + ' <b>' + (K.n - K.c) + 'こ</b></div><div class="hint">ぜんぶ ' + (K.base === "hi" ? K.nm[1] : K.nm[0]) + 'に そろえて → ちがい → 1こで かわる 金がく → こ数。反対（ぜんぶ ' + (K.base === "hi" ? K.nm[0] : K.nm[1]) + '）から 考えても 同じ 答えに なるよ。ためして みよう！</div>' +
+      '<div class="card" style="background:#fef3c7;margin-top:8px"><b>🧠 この 作戦は ほかでも 使える</b><br>・L字の 面積：大きな 長方形 1つに して、あとから 引く<br>・おみやげ算：形を うごかして かんたんな 長方形 1まいに<br>・□を 使った 式：わからない ものを □ 1つに して 考える（中学では x）<br>・なぞとき：「もし ぜんぶ 〇〇なら？」と 決めて から くらべる</div>';
     else {
       body = '<div class="hint">' + (K.step + 1) + ' / 6</div><div style="font-weight:900;margin:4px 0">' + st.q + '</div><div class="pl">';
-      if (st.ch) st.ch.forEach(function (t, i) { body += '<button type="button" class="kc" data-k="' + i + '" style="border-radius:12px;text-align:left">' + t + '</button>'; });
+      if (st.ch) { if (!K.chOrd) { K.chOrd = [0, 1, 2]; for (var ci = 2; ci > 0; ci--) { var cj = Math.floor(Math.random() * (ci + 1)), ct = K.chOrd[ci]; K.chOrd[ci] = K.chOrd[cj]; K.chOrd[cj] = ct; } } K.chOrd.forEach(function (i) { body += '<button type="button" class="kc" data-k="' + i + '" style="border-radius:12px;text-align:left">' + st.ch[i] + '</button>'; }); }
       else st.nums.forEach(function (v) { body += '<button type="button" class="kc" data-k="' + v + '">' + v + (K.step === 4 ? 'こ' : '円') + '</button>'; });
       body += '</div>';
     }
-    view.innerHTML = '<div class="card">' + head + kSvg() + body + '<div class="msg" id="kmsg" aria-live="polite">' + K.msg + '</div>' +
+    var sakusen = '<div style="background:#fef3c7;border:3px solid #f59e0b;border-radius:14px;padding:8px 12px;margin-bottom:8px">' +
+      '<div style="font-size:16px;font-weight:900">🧠 作戦：わからない ものを 1つに へらす</div>' +
+      '<div class="hint" style="color:#78350f">？が 2つ（' + K.nm[0] + 'の 数・' + K.nm[1] + 'の 数）だと 計算 できない。→ ぜんぶ 同じだと 決めて ？を 0こに → 本当との ちがいで ？を 1つずつ 見つける。</div>' +
+      '<div style="font-size:20px;text-align:center;margin-top:2px" aria-hidden="true">' + (K.step === 0 ? '❓❓ → ？' : K.step < 4 ? '❓❓ → ' + (K.base === "hi" ? '🍪' : '🍫') + 'ぜんぶ → ❓1つ' : '✅✅') + '</div></div>';
+    view.innerHTML = '<div class="card">' + sakusen + head + kSvg() + body + '<div class="msg" id="kmsg" aria-live="polite">' + K.msg + '</div>' +
       '<div class="pl" style="justify-content:center"><button type="button" id="kbase">' + (K.base === "hi" ? '🔁 ぜんぶ ' + K.nm[0] + 'から 考える' : '🔁 ぜんぶ ' + K.nm[1] + 'から 考える') + '</button><button type="button" id="knew">🎲 ちがう 問題</button></div></div>';
   }
   function answerK(v) {
@@ -305,7 +324,8 @@
     if (b.id === "nx") { C.i++; C.tried = 0; if (C.i >= 5) C.done = true; renderC(); return; }
     if (b.id === "again") { newChallenge(); renderC(); return; }
     if (b.classList.contains("kc")) { answerK(b.dataset.k); return; }
-    if (b.id === "kbase") { K.base = K.base === "hi" ? "lo" : "hi"; K.step = 0; K.msg = ""; renderK(); return; }
+    if (b.classList.contains("kt")) { var tr = TRANSFER[+b.dataset.t2]; if (tr[1]) { K.transfer = true; K.msg = '<span class="ok">⭕</span> ' + tr[2]; } else K.msg = '<span class="ng">それは ちがうかも。</span> ' + tr[2]; renderK(); return; }
+    if (b.id === "kbase") { K.base = K.base === "hi" ? "lo" : "hi"; K.step = 0; K.msg = ""; K.transfer = false; renderK(); return; }
     if (b.id === "knew") { newK(false); renderK(); return; }
   });
   view.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "ans") checkC(); });
