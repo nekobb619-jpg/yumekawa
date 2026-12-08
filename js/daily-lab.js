@@ -14,6 +14,7 @@
     "lab/社会/lab_shukushaku.html": ["🗺️", "しゅくしゃく ラボ", "地図の 1マスは 本当は 何m？"],
     "lab/探究/lab_hashiru.html": ["🏃", "はやく 走るラボ", "うでふり？ 歩はば？ はやさの しくみを しらべよう"],
     "lab/算数/lab_omiyage.html": ["🎁", "おみやげ算 面積パズル", "16×16 や 27×53 を 面積を 動かして 計算しよう"],
+    "lab/理科/lab_atataka_kuuki.html": ["🎈", "あたたかい 空気は なぜ 上へ？", "つぶを 見て、同じ 大きさで くらべて、うかせて みよう"],
     "lab/理科/lab_hoshi_ugoki.html": ["🌌", "星の 動きラボ", "時間を 動かして 星の いちを くらべよう"],
     "lab/理科/lab_ondo_taiseki.html": ["🌡️", "温度と 体積ラボ", "あたためると ふくらむ？ ちぢむ？"],
     "lab/理科/lab_kuki_teppou.html": ["🌬️", "空気でっぽうラボ", "おしちぢめた 空気の 力"],
@@ -38,8 +39,8 @@
     "lab/算数/lab_maker_tenbin.html": ["⚖️", "魔法の 天びんラボ", "左右が つりあうのは どこ？"],
     "lab/算数/lab_balance.html": ["⚖️", "てんびん 実験ラボ", "重さと きょりで つりあう？"]
   };
-  var EXTRA = ["lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
-  var NEW = { "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-12"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
+  var EXTRA = ["lab/理科/lab_atataka_kuuki.html", "lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
+  var NEW = { "lab/理科/lab_atataka_kuuki.html": ["2026-12-09", "2026-12-15"], "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-08"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
 
   function today() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function iso() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

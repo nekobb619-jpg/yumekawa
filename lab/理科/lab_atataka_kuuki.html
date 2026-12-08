@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あたたかい 空気は なぜ 上へ？ ラボ 🎈</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-08 追加（保護者：自学 No.60「12月なのに 暖かい 理由」→「体積が 大きく なると 軽く なる 理由は？」→ 実験ラボ）。
+     ① つぶを 見る：温度の スライダーで つぶが 速く 動き、ふくろが ふくらむ。つぶの 数（重さ）は かわらない／同じ わく に 入る つぶ は へる。
+     ② 同じ 大きさで くらべる：つめたい 空気と あたたかい 空気を 同じ コップで てんびんに。
+     ③ うく？しずむ？：ふくろの 空気と へやの 空気の 温度で、ふくろが 上がる／下がる（熱気球）。
+     ④ クイズ 5問（えらぶだけ）。セーブ・GAS なし。prefers-reduced-motion なら つぶは 止まった まま 位置だけ かわる。 -->
+<style>
+  :root { --ink: #1e3a5f; --sub: #52657a; --hot: #ef4444; --cold: #3b82f6; --line: #dbeafe; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #eff6ff; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 10px; line-height: 1.6; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  button { font: inherit; }
+  .tabs button, .pl button { font-weight: 900; font-size: 13.5px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 2px solid #bfdbfe; background: #fff; color: #1d4ed8; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .pl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .pl button { border-radius: 12px; text-align: left; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  input[type=range] { flex: 1; min-width: 150px; accent-color: #ef4444; height: 32px; }
+  .big { text-align: center; font-size: 18px; font-weight: 900; margin: 6px 0; line-height: 1.6; } .big b { color: var(--hot); }
+  .hint { font-size: 12.5px; color: var(--sub); }
+  svg { display: block; margin: 6px auto 0; width: 100%; max-width: 440px; height: auto; }
+  svg text { font-family: 'Zen Maru Gothic', sans-serif; font-weight: 800; }
+  .meter { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; text-align: center; margin-top: 6px; }
+  .meter div { background: #f8fafc; border-radius: 12px; padding: 6px 4px; font-size: 12px; }
+  .meter b { display: block; font-size: 18px; }
+  .ok { color: #15803d; } .ng { color: #b91c1c; } .msg { min-height: 2.4em; margin-top: 6px; }
+  .bag { transition: transform 1.2s cubic-bezier(.3,.1,.2,1); }
+  @media (prefers-reduced-motion: reduce) { .bag { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎈 あたたかい 空気は なぜ 上へ？ ラボ</h1>
+  <div class="lead">空気を あたためると 体積が 大きく なる。でも 空気の 重さは かわらない。それなのに なぜ 上へ 行くの？ つぶを 見て たしかめよう。</div>
+  <div class="card"><div class="tabs" id="tabs" role="group" aria-label="ラボ">
+    <button type="button" data-t="0" aria-pressed="true">🔴 つぶを 見る</button><button type="button" data-t="1" aria-pressed="false">⚖️ 同じ 大きさで くらべる</button><button type="button" data-t="2" aria-pressed="false">🎈 うく？しずむ？</button><button type="button" data-t="3" aria-pressed="false">✏️ クイズ</button></div></div>
+  <div id="view"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var view = document.getElementById("view"), tab = 0, raf = 0;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(id) { return document.getElementById(id); }
+  function col(t) { // 0℃ 青 → 60℃ 赤
+    var r = Math.round(59 + (239 - 59) * t / 60), g = Math.round(130 + (68 - 130) * t / 60), b = Math.round(246 + (68 - 246) * t / 60);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+  /* ===== ① つぶを 見る ===== */
+  var P = { t: 10, dots: [] };
+  var N = 24;
+  function seed() { P.dots = []; for (var i = 0; i < N; i++) P.dots.push({ x: Math.random(), y: Math.random(), vx: Math.random() - .5, vy: Math.random() - .5 }); }
+  function widthFor(t) { return 160 + t * 2.2; } // ふくろの はば（体積）
+  function renderP() {
+    if (!P.dots.length) seed();
+    view.innerHTML = '<div class="card"><div class="row"><label for="tp">🌡 温度</label><input id="tp" type="range" min="0" max="60" step="5" value="' + P.t + '"><output id="tpo">' + P.t + '℃</output></div>' +
+      '<svg id="sv" viewBox="0 0 440 230" role="img" aria-label="ふくろの 中の 空気の つぶ"></svg>' +
+      '<div class="meter"><div>つぶの 数（重さ）<b id="m1">' + N + 'こ</b>かわらない</div><div>体積（ふくろ）<b id="m2"></b></div><div>点線の わくの 中<b id="m3"></b>同じ 大きさに 入る つぶ</div></div>' +
+      '<div class="hint" style="margin-top:6px">あたためると つぶが 元気に 動いて おしひろげる → 体積が 大きく なる。つぶの 数（重さ）は 同じ なのに、同じ 大きさの わくに 入る つぶは へる。これが「同じ 大きさで くらべると 軽い」の しょうたい。</div></div>';
+    $("tp").addEventListener("input", function (e) { P.t = +e.target.value; $("tpo").textContent = P.t + "℃"; });
+    loopP();
+  }
+  function drawP() {
+    var sv = $("sv"); if (!sv) return;
+    var w = widthFor(P.t), x0 = 220 - w / 2, y0 = 40, h = 160, sp = (0.4 + P.t / 25) * (still ? 0 : 1);
+    var inBox = 0, bx = 190, by = 90, bw = 60, bh = 60, g = '';
+    g += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="26" fill="' + col(P.t) + '" fill-opacity=".12" stroke="' + col(P.t) + '" stroke-width="3"/>';
+    P.dots.forEach(function (d) {
+      d.x += d.vx * sp * 0.012; d.y += d.vy * sp * 0.012;
+      if (d.x < 0 || d.x > 1) { d.vx *= -1; d.x = Math.max(0, Math.min(1, d.x)); }
+      if (d.y < 0 || d.y > 1) { d.vy *= -1; d.y = Math.max(0, Math.min(1, d.y)); }
+      var px = x0 + 10 + d.x * (w - 20), py = y0 + 10 + d.y * (h - 20);
+      if (px >= bx && px <= bx + bw && py >= by && py <= by + bh) inBox++;
+      g += '<circle cx="' + px + '" cy="' + py + '" r="6" fill="' + col(P.t) + '"/>';
+    });
+    g += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="5 4"/>';
+    g += '<text x="220" y="26" text-anchor="middle" font-size="14">' + (P.t <= 15 ? 'つめたい 空気：つぶが ぎゅっと' : P.t >= 45 ? 'あたたかい 空気：つぶが 広がる' : 'ふつうの 空気') + '</text>';
+    sv.innerHTML = g;
+    $("m2").textContent = Math.round(w / 1.6) + "";
+    // わくの 中の つぶは ばらつくので 理論の めやすも
+    $("m3").textContent = Math.round(N * (bw * bh) / ((w - 20) * (h - 20)) * 10) / 10 + "こ";
+  }
+  function loopP() { stop(); var f = function () { drawP(); if (tab === 0) raf = requestAnimationFrame(f); }; f(); }
+
+  /* ===== ② 同じ 大きさで くらべる ===== */
+  var B = { cold: 10, hot: 50 };
+  function perCup(t) { return Math.round(30 * 273 / (273 + t)); } // 同じ コップに 入る つぶ（0℃ を 30こ）
+  function renderB() {
+    var c = perCup(B.cold), h = perCup(B.hot), tilt = -Math.max(-10, Math.min(10, (c - h) * 1.2)); // つめたい（左）が 重いと 左が 下がる
+    function cup(x, t, n) {
+      var g = '<rect x="' + x + '" y="70" width="90" height="90" rx="8" fill="' + col(t) + '" fill-opacity=".12" stroke="' + col(t) + '" stroke-width="3"/>';
+      for (var i = 0; i < n; i++) { var cx = x + 11 + (i % 6) * 13 + ((i / 6 | 0) % 2) * 4, cy = 82 + (i / 6 | 0) * 14; if (cy < 156) g += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + col(t) + '"/>'; }
+      return g + '<text x="' + (x + 45) + '" y="182" text-anchor="middle" font-size="13">' + t + '℃：' + n + 'こ</text>';
+    }
+    var g = '<svg viewBox="0 0 440 230" role="img" aria-label="同じ 大きさの コップで てんびん">';
+    g += '<polygon points="210,220 230,220 220,196" fill="#94a3b8"/>';
+    g += '<g style="transform:rotate(' + tilt + 'deg);transform-origin:220px 196px;transition:transform .6s">';
+    g += '<line x1="60" y1="196" x2="380" y2="196" stroke="#475569" stroke-width="5"/>';
+    g += '<g transform="translate(15,26)">' + cup(0, B.cold, c) + '</g><g transform="translate(275,26)">' + cup(0, B.hot, h) + '</g></g>';
+    g += '<text x="220" y="20" text-anchor="middle" font-size="14">同じ 大きさの コップ 1ぱい ずつ</text></svg>';
+    view.innerHTML = '<div class="card"><div class="row"><label for="bc">🔵 つめたい ほう</label><input id="bc" type="range" min="0" max="60" step="5" value="' + B.cold + '"><output>' + B.cold + '℃</output></div>' +
+      '<div class="row"><label for="bh">🔴 あたたかい ほう</label><input id="bh" type="range" min="0" max="60" step="5" value="' + B.hot + '"><output>' + B.hot + '℃</output></div>' + g +
+      '<div class="big">' + (c > h ? '🔵 つめたい 空気の ほうが <b>重い</b>' : c < h ? '🔴 の ほうが 重い' : 'つりあう（同じ 温度）') + '</div>' +
+      '<div class="hint">温度が 高いほど 1ぱいに 入る つぶが 少ない → 同じ 大きさで くらべると 軽い。（つぶの 数は 0℃ を 30こ と した めやす）</div></div>';
+    $("bc").addEventListener("input", function (e) { B.cold = +e.target.value; renderB(); $("bc").focus(); });
+    $("bh").addEventListener("input", function (e) { B.hot = +e.target.value; renderB(); $("bh").focus(); });
+  }
+
+  /* ===== ③ うく？しずむ？ ===== */
+  var C = { room: 15, bag: 15 };
+  function renderC() {
+    var d = C.bag - C.room, y = d > 0 ? -Math.min(62, 16 + d * 2) : d < 0 ? Math.min(34, 8 - d * 2) : 0;
+    var g = '<svg viewBox="0 0 440 260" role="img" aria-label="へやの 中の ふくろ">';
+    g += '<rect x="20" y="10" width="400" height="240" rx="12" fill="' + col(C.room) + '" fill-opacity=".08" stroke="#94a3b8" stroke-width="2"/>';
+    g += '<text x="34" y="32" font-size="13">へやの 空気 ' + C.room + '℃</text><line x1="20" y1="236" x2="420" y2="236" stroke="#64748b" stroke-width="3"/>';
+    g += '<g class="bag" style="transform:translateY(' + y + 'px)">';
+    g += '<ellipse cx="220" cy="150" rx="' + (44 + C.bag * 0.25) + '" ry="' + (54 + C.bag * 0.3) + '" fill="' + col(C.bag) + '" fill-opacity=".45" stroke="' + col(C.bag) + '" stroke-width="3"/>';
+    g += '<text x="220" y="156" text-anchor="middle" font-size="14">ふくろ ' + C.bag + '℃</text></g>';
+    g += '<text x="406" y="226" text-anchor="end" font-size="16" fill="' + (d > 0 ? '#b91c1c' : d < 0 ? '#1d4ed8' : '#334155') + '">' + (d > 0 ? '⬆ うく！' : d < 0 ? '⬇ しずむ' : 'うかぶ（そのまま）') + '</text></svg>';
+    view.innerHTML = '<div class="card"><div class="row"><label for="cr">🏠 へやの 温度</label><input id="cr" type="range" min="0" max="40" step="5" value="' + C.room + '"><output>' + C.room + '℃</output></div>' +
+      '<div class="row"><label for="cb">🎈 ふくろの 中</label><input id="cb" type="range" min="0" max="60" step="5" value="' + C.bag + '"><output>' + C.bag + '℃</output></div>' + g +
+      '<div class="hint">ふくろの 空気が まわりより あたたかい → 同じ 大きさで くらべて 軽い → まわりの 重い 空気が 下に もぐりこんで おし上げる（木が 水に うくのと 同じ）。熱気球は バーナーで 中の 空気を あたためて うく。12月の「風の カーテン」も、あたたかい 空気と つめたい 空気の 重さの ちがいで 動く 空気の 話。</div>' +
+      '<div class="pl"><button type="button" class="ex" data-x="10,60">🔥 熱気球（へや 10℃・ふくろ 60℃）</button><button type="button" class="ex" data-x="25,5">🧊 ふくろを 冷やす（25℃・5℃）</button><button type="button" class="ex" data-x="20,20">＝ 同じ 温度</button></div></div>';
+    $("cr").addEventListener("input", function (e) { C.room = +e.target.value; renderC(); $("cr").focus(); });
+    $("cb").addEventListener("input", function (e) { C.bag = +e.target.value; renderC(); $("cb").focus(); });
+  }
+
+  /* ===== ④ クイズ ===== */
+  var QS = [
+    { q: "空気を あたためると、空気 ぜんたいの 重さは？", a: ["かわらない", "重く なる", "軽く なる"], why: "つぶの 数は ふえも へりも しない。ふくらんで 広がる だけ。" },
+    { q: "同じ 大きさ（コップ 1ぱい）で くらべると、あたたかい 空気は？", a: ["つめたい 空気より 軽い", "つめたい 空気より 重い", "同じ 重さ"], why: "つぶが 広がって いるので、1ぱいに 入る つぶが 少ない。" },
+    { q: "あたたかい 空気が 上へ 行くのは なぜ？", a: ["まわりの 重い 空気が 下に もぐりこんで おし上げるから", "あたたかい 空気は 重さが なくなるから", "あたたかい 空気は 風に ふかれるから"], why: "木が 水に うくのと 同じ。重い ほうが 下へ、軽い ほうが 上へ。" },
+    { q: "冬の へやで、天じょうの 近くと ゆかの 近く、あたたかいのは？", a: ["天じょうの 近く", "ゆかの 近く", "どちらも 同じ"], why: "あたたまった 空気は 上に たまる。だから 足元が 寒く なりやすい。" },
+    { q: "だんぼうの エアコンの 風は、どの 向きに すると へや ぜんたいが あたたまりやすい？", a: ["下向き", "上向き", "どちらでも 同じ"], why: "あたたかい 空気は 上に 行くので、下に ふき出すと へや ぜんたいを 回って あたたまる。" }
+  ];
+  var Q = { i: 0, ok: 0, ord: null, msg: "", done: false, tried: false };
+  function shuffle3() { var o = [0, 1, 2]; for (var i = 2; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } return o; }
+  function renderQ() {
+    if (Q.done) { view.innerHTML = '<div class="card"><div class="big">' + Q.ok + ' / ' + QS.length + ' もん せいかい！</div><div class="hint">「体積が 大きく なる → 同じ 大きさで くらべて 軽い → まわりに おし上げられる」を 自分の ことばで 言えたら ばっちり。</div><div class="pl" style="justify-content:center"><button type="button" id="qa">もう いちど</button></div></div>'; return; }
+    if (!Q.ord) Q.ord = shuffle3();
+    var it = QS[Q.i], h = '<div class="card"><div class="hint">' + (Q.i + 1) + ' / ' + QS.length + '</div><div style="font-weight:900;font-size:15px;margin:4px 0">' + it.q + '</div><div class="pl">';
+    Q.ord.forEach(function (k) { h += '<button type="button" class="qc" data-k="' + k + '">' + it.a[k] + '</button>'; });
+    view.innerHTML = h + '</div><div class="msg" aria-live="polite">' + Q.msg + '</div></div>';
+  }
+
+  function render() {
+    stop();
+    [].forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.t === tab)); });
+    if (tab === 0) renderP(); else if (tab === 1) renderB(); else if (tab === 2) renderC(); else renderQ();
+  }
+  document.getElementById("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; tab = +b.dataset.t; render(); });
+  view.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("ex")) { var x = b.dataset.x.split(","); C.room = +x[0]; C.bag = +x[1]; renderC(); return; }
+    if (b.classList.contains("qc")) {
+      var it = QS[Q.i];
+      if (b.dataset.k === "0") { if (!Q.tried) Q.ok++; Q.i++; Q.tried = false; Q.ord = null; Q.msg = '<span class="ok">⭕</span> ' + it.why; if (Q.i >= QS.length) Q.done = true; }
+      else { Q.tried = true; Q.msg = '<span class="ng">もう すこし！</span> ' + (Q.i < 3 ? '「つぶを 見る」「同じ 大きさで くらべる」を 見て みよう。' : '「うく？しずむ？」を 思い出して。'); }
+      renderQ(); return;
+    }
+    if (b.id === "qa") { Q = { i: 0, ok: 0, ord: null, msg: "", done: false, tried: false }; renderQ(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
