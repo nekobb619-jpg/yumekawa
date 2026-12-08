@@ -207,8 +207,23 @@
       a = [10, 20, 30, 40, 60][Math.floor(Math.random() * 5)]; b = a + [10, 20, 30, 40][Math.floor(Math.random() * 4)];
       n = 10 + Math.floor(Math.random() * 41); c = 1 + Math.floor(Math.random() * (n - 1)); nm = NAMES[Math.floor(Math.random() * NAMES.length)];
     }
-    K = { a: a, b: b, n: n, c: c, T: a * c + b * (n - c), nm: nm, base: "hi", step: 0, msg: "", transfer: false };
+    K = { a: a, b: b, n: n, c: c, T: a * c + b * (n - c), nm: nm, base: "hi", step: 0, msg: "", transfer: false, try: Math.round(n / 2) };
     TRANSFER_ORDER = [0, 1, 2]; for (var ti = 2; ti > 0; ti--) { var tj = Math.floor(Math.random() * (ti + 1)), tt = TRANSFER_ORDER[ti]; TRANSFER_ORDER[ti] = TRANSFER_ORDER[tj]; TRANSFER_ORDER[tj] = tt; }
+  }
+  function kariSvg() {
+    var a = K.a, b = K.b, n = K.n, x = K.try || 30;
+    var sx = 360 / n, sy = 150 / b, W = n * sx, H = b * sy, tot = b * x + a * (n - x);
+    var g = '<svg viewBox="-56 -30 ' + (W + 80) + ' ' + (H + 64) + '" role="img" aria-label="□で おいた 面積図">';
+    g += '<rect x="0" y="0" width="' + x * sx + '" height="' + H + '" fill="var(--a)" stroke="#9d174d" stroke-width="2"/>';
+    g += '<rect x="' + x * sx + '" y="' + (H - a * sy) + '" width="' + (n - x) * sx + '" height="' + a * sy + '" fill="var(--c)" stroke="#1d4ed8" stroke-width="2"/>';
+    if (x * sx > 50) g += '<text x="' + x * sx / 2 + '" y="' + H / 2 + '" text-anchor="middle" dominant-baseline="middle" font-size="12">' + K.nm[1] + '<tspan x="' + x * sx / 2 + '" dy="16">' + b + '×' + x + '＝' + b * x + '</tspan></text>';
+    if ((n - x) * sx > 50) g += '<text x="' + (x + (n - x) / 2) * sx + '" y="' + (H - a * sy / 2) + '" text-anchor="middle" dominant-baseline="middle" font-size="12">' + K.nm[0] + '<tspan x="' + (x + (n - x) / 2) * sx + '" dy="16">' + a + '×' + (n - x) + '＝' + a * (n - x) + '</tspan></text>';
+    g += '<text x="' + x * sx / 2 + '" y="' + (H + 18) + '" text-anchor="middle" font-size="12">□＝' + x + 'こ</text>';
+    g += '<text x="' + (x + (n - x) / 2) * sx + '" y="' + (H + 18) + '" text-anchor="middle" font-size="12">' + n + '−□＝' + (n - x) + 'こ</text>';
+    g += '<text x="-6" y="' + (H - a * sy) + '" text-anchor="end" dominant-baseline="middle" font-size="12">' + a + '円</text><text x="-6" y="0" text-anchor="end" dominant-baseline="middle" font-size="12">' + b + '円</text>';
+    g += '<text x="' + W / 2 + '" y="-12" text-anchor="middle" font-size="13">合計 ' + tot + '円 ' + (tot === K.T ? '＝ ' + K.T + ' ⭕' : tot > K.T ? '＞ ' + K.T + '（多い）' : '＜ ' + K.T + '（少ない）') + '</text>';
+    g += '</svg><div class="row" style="justify-content:center"><label for="ktry" style="min-width:auto">□（' + K.nm[1] + 'の 数）</label><input id="ktry" type="range" min="0" max="' + n + '" value="' + x + '" aria-label="□の 数"><output>' + x + '</output></div>';
+    return g;
   }
   function kSvg() {
     var hi = K.base === "hi", a = K.a, b = K.b, n = K.n, c = K.c, d = n - c;
@@ -277,6 +292,14 @@
         { q: '下 ＋ 上 ＝ ' + T + '円。上に 足す 長方形の 面積は？', nums: kChoices(up, [up + 100, Math.abs(up - 50) || up + 50, T]), ok: up, why: T + '−' + low + '＝' + up + '円。' + K.nm[1] + 'だけが もつ「上のせ」の ぶん。' },
         { q: '上の 長方形の たて（' + K.nm[1] + ' 1こ あたり 何円 上のせ？）', nums: kChoices(per, [a, b, per + 10]), ok: per, why: b + '−' + a + '＝' + per + '円。' },
         { q: K.nm[1] + 'は 何こ？（上の 長方形の よこ）', nums: kChoices(d, [d + 1, Math.max(1, d - 2), c]), ok: d, why: up + '÷' + per + '＝' + d + 'こ（' + per + '×□＝' + up + '）。下 ' + low + '＋上 ' + up + '＝' + T + '。' }, check];
+    } else if (m === "kari") { // 🟦 ビスケット □こ と おいて、2つの 長方形を 足す
+      var x = K.try || 30, tot = b * x + a * (n - x), more = tot > T;
+      var s3 = q0('なぜ ' + K.nm[1] + 'を「□こ」と おくの？'); s3.why = why0 + 'でも ' + K.nm[1] + 'を □こ と おけば、' + K.nm[0] + 'は（' + n + '−□）こ で 決まる → わからない ものは □ 1つだけ。「🧠 わからない ものを 1つに へらす」作戦。';
+      S = [s3,
+        { q: '2つの 長方形の 面積を 足すと 代金。正しい 式は？', ch: [b + '×□ ＋ ' + a + '×（' + n + '−□）＝' + T, b + '×□ ＋ ' + a + '×□ ＝ ' + T, (a + b) + '×' + n + ' ＝ ' + T], ok: 0, why: K.nm[1] + 'の 長方形（たて ' + b + '・よこ □）と ' + K.nm[0] + 'の 長方形（たて ' + a + '・よこ ' + n + '−□）を ならべて 足す。' },
+        { q: 'スライダーで □＝' + x + ' に して みた。合計 ' + tot + '円は ' + T + '円より？', ch: [more ? '多い' : '少ない', more ? '少ない' : '多い', 'ちょうど'], ok: tot === T ? 2 : 0, why: '□＝' + x + '：' + b + '×' + x + '＋' + a + '×' + (n - x) + '＝' + (b * x) + '＋' + (a * (n - x)) + '＝' + tot + '円。' + (tot === T ? 'ちょうど！' : more ? '多すぎる → □を へらす' : '足りない → □を ふやす') },
+        { q: '□を 1 ふやすと（' + K.nm[0] + 'が 1こ へって）合計は 何円 かわる？', nums: kChoices(per, [a, b, per + 10]), ok: per, why: K.nm[1] + 'の 長方形が ' + b + '円 ふえて、' + K.nm[0] + 'の 長方形が ' + a + '円 へる → ' + b + '−' + a + '＝' + per + '円 ふえる。' },
+        { q: '□は いくつ？（あと ' + Math.abs(T - tot) + '円 ' + (more ? 'へらしたい' : 'ふやしたい') + '）', nums: kChoices(d, [d + 1, Math.max(1, d - 2), c]), ok: d, why: Math.abs(T - tot) + '÷' + per + '＝' + Math.abs((T - tot) / per) + ' → □＝' + x + (more ? '−' : '＋') + Math.abs((T - tot) / per) + '＝' + d + '。' + K.nm[1] + ' ' + d + 'こ、' + K.nm[0] + ' ' + c + 'こ。' }, check];
     } else { // 📋 表で しらべる
       var z = a * n, need = T - z;
       var s2 = q0('表で しらべる ときも、' + K.nm[1] + 'の 数 だけを かえて いくのは なぜ？'); s2.why = why0 + 'でも ' + K.nm[1] + 'の 数を 決めれば ' + K.nm[0] + 'は「' + n + '−その数」で 決まる。だから 表では 1つ だけ 動かせば いい → これも「🧠 わからない ものを 1つに へらす」作戦。';
@@ -301,7 +324,7 @@
     return h + '</table>';
   }
   function kMethods() {
-    var M = [["hi", "➖ ぜんぶ そろえて 引く"], ["lo", "➕ 面積を 足す"], ["hyo", "📋 表で しらべる"]];
+    var M = [["hi", "➖ ぜんぶ そろえて 引く"], ["lo", "➕ 下と 上で 足す"], ["kari", "🟦 □で おいて 足す"], ["hyo", "📋 表で しらべる"]];
     return '<div class="pl" role="group" aria-label="とき方" style="justify-content:center;margin-bottom:6px">' + M.map(function (x) { return '<button type="button" class="km" data-km="' + x[0] + '" aria-pressed="' + (K.base === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   function renderK() {
@@ -314,7 +337,7 @@
         '<div style="font-weight:900;margin:6px 0">🧠 さいごに：「わからない ものを 1つに へらす」作戦が 使えるのは どれ？</div><div class="pl">';
       TRANSFER_ORDER.forEach(function (i) { body += '<button type="button" class="kt" data-t2="' + i + '" style="border-radius:12px;text-align:left">' + TRANSFER[i][0] + '</button>'; });
       body += '</div>';
-    } else if (done) body = '<div class="big">' + K.nm[0] + ' <b>' + K.c + 'こ</b>・' + K.nm[1] + ' <b>' + (K.n - K.c) + 'こ</b></div><div class="hint">' + (K.base === "hi" ? '➖ ぜんぶ ' + K.nm[1] + 'に そろえて しましまを 引いた。' : K.base === "lo" ? '➕ 下の 長方形（ぜんぶ ' + K.nm[0] + '）に 上の 長方形を 足した。' : '📋 表で 1こずつ ふやす きまりを 見つけた。') + ' ほかの とき方（上の ボタン）でも 同じ 答えに なるよ。3つ ためして みよう！</div>' +
+    } else if (done) body = '<div class="big">' + K.nm[0] + ' <b>' + K.c + 'こ</b>・' + K.nm[1] + ' <b>' + (K.n - K.c) + 'こ</b></div><div class="hint">' + (K.base === "hi" ? '➖ ぜんぶ ' + K.nm[1] + 'に そろえて しましまを 引いた。' : K.base === "lo" ? '➕ 下の 長方形（ぜんぶ ' + K.nm[0] + '）に 上の 長方形を 足した。' : K.base === "kari" ? '🟦 ' + K.nm[1] + 'を □こ と おいて、2つの 長方形を 足して ためした（中学の x と 同じ 考え方）。' : '📋 表で 1こずつ ふやす きまりを 見つけた。') + ' ほかの とき方（上の ボタン）でも 同じ 答えに なるよ。3つ ためして みよう！</div>' +
       '<div class="card" style="background:#fef3c7;margin-top:8px"><b>🧠 この 作戦は ほかでも 使える</b><br>・L字の 面積：大きな 長方形 1つに して、あとから 引く<br>・おみやげ算：形を うごかして かんたんな 長方形 1まいに<br>・□を 使った 式：わからない ものを □ 1つに して 考える（中学では x）<br>・なぞとき：「もし ぜんぶ 〇〇なら？」と 決めて から くらべる</div>';
     else {
       body = '<div class="hint">' + (K.step + 1) + ' / 6</div><div style="font-weight:900;margin:4px 0">' + st.q + '</div><div class="pl">';
@@ -325,8 +348,8 @@
     var sakusen = '<div style="background:#fef3c7;border:3px solid #f59e0b;border-radius:14px;padding:8px 12px;margin-bottom:8px">' +
       '<div style="font-size:16px;font-weight:900">🧠 作戦：わからない ものを 1つに へらす</div>' +
       '<div class="hint" style="color:#78350f">？が 2つ（' + K.nm[0] + 'の 数・' + K.nm[1] + 'の 数）だと 計算 できない。→ ぜんぶ 同じだと 決めて ？を 0こに → 本当との ちがいで ？を 1つずつ 見つける。</div>' +
-      '<div style="font-size:20px;text-align:center;margin-top:2px" aria-hidden="true">' + (K.step === 0 ? '❓❓ → ？' : K.step < 4 ? '❓❓ → ' + (K.base === "hi" ? '🍪' : '🍫') + 'ぜんぶ → ❓1つ' : '✅✅') + '</div></div>';
-    view.innerHTML = '<div class="card">' + sakusen + kMethods() + head + (K.base === "hyo" ? kTable() : kSvg()) + body + '<div class="msg" id="kmsg" aria-live="polite">' + K.msg + '</div>' +
+      '<div style="font-size:20px;text-align:center;margin-top:2px" aria-hidden="true">' + (K.step === 0 ? '❓❓ → ？' : K.step < 4 ? '❓❓ → ' + (K.base === "hi" ? '🍪ぜんぶ' : K.base === "lo" ? '🍫ぜんぶ' : K.base === "kari" ? '□と おく' : '1つだけ 動かす') + ' → ❓1つ' : '✅✅') + '</div></div>';
+    view.innerHTML = '<div class="card">' + sakusen + kMethods() + head + (K.base === "hyo" ? kTable() : K.base === "kari" ? kariSvg() : kSvg()) + body + '<div class="msg" id="kmsg" aria-live="polite">' + K.msg + '</div>' +
       '<div class="pl" style="justify-content:center"><button type="button" id="knew">🎲 ちがう 問題</button></div></div>';
   }
   function answerK(v) {
@@ -360,8 +383,11 @@
     if (b.id === "again") { newChallenge(); renderC(); return; }
     if (b.classList.contains("kc")) { answerK(b.dataset.k); return; }
     if (b.classList.contains("kt")) { var tr = TRANSFER[+b.dataset.t2]; if (tr[1]) { K.transfer = true; K.msg = '<span class="ok">⭕</span> ' + tr[2]; } else K.msg = '<span class="ng">それは ちがうかも。</span> ' + tr[2]; renderK(); return; }
-    if (b.classList.contains("km")) { K.base = b.dataset.km; K.step = 0; K.msg = ""; K.transfer = false; K.chOrd = null; renderK(); return; }
+    if (b.classList.contains("km")) { K.base = b.dataset.km; K.try = Math.round(K.n / 2); K.step = 0; K.msg = ""; K.transfer = false; K.chOrd = null; renderK(); return; }
     if (b.id === "knew") { newK(false); renderK(); return; }
+  });
+  view.addEventListener("input", function (e) {
+    if (e.target.id === "ktry" && K) { K.try = +e.target.value; renderK(); var el = document.getElementById("ktry"); if (el) el.focus(); }
   });
   view.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "ans") checkC(); });
   render();
