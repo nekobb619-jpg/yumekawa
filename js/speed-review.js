@@ -104,7 +104,12 @@
       var tn = window.niteTurn ? window.niteTurn() : false, fns = tn ? [window.niteCard, window.fueheCard] : [window.fueheCard, window.niteCard];
       for (var fi = 0; fi < fns.length && !fh; fi++) if (fns[fi]) fh = fns[fi](getBox, getDue, dnum(today()));
       if (fh) { deck = deck.slice(0, N - 1); deck.splice(1 + Math.floor(Math.random() * (deck.length - 1)), 0, fh); } } catch (e) { fh = null; } }
-    if (window.lensToolCard && deck.length >= 4 && nc <= (fh ? 0 : 1)) { try { var tc = window.lensToolCard(); if (tc) { deck = deck.slice(0, N - 1); deck.splice(2 + Math.floor(Math.random() * (deck.length - 2)), 0, tc); } } catch (e) {} }
+    // ★2026-12-10 新しい仕組みの日②：わく B ＝ 🧮 式の わけ（js/shikiwake.js）と 🤖 AIチェック（js/ai-check.js）を 日で 交代。とくべつ カードは 3まいまで（nc＋A＋B ≦ 2 の ときだけ B）
+    var fb = null; if ((window.shikiCard || window.aiCheckCard) && deck.length >= 5 && nc + (fh ? 1 : 0) <= 1) { try {
+      var tb = Math.floor(dnum(today())) % 2 === 0, fnb = tb ? [window.aiCheckCard, window.shikiCard] : [window.shikiCard, window.aiCheckCard];
+      for (var bi = 0; bi < fnb.length && !fb; bi++) if (fnb[bi]) fb = fnb[bi](getBox, getDue, dnum(today()));
+      if (fb) { deck = deck.slice(0, N - 1); deck.splice(1 + Math.floor(Math.random() * (deck.length - 1)), 0, fb); } } catch (e) { fb = null; } }
+    if (window.lensToolCard && deck.length >= 4 && nc + (fh ? 1 : 0) + (fb ? 1 : 0) <= 1) { try { var tc = window.lensToolCard(); if (tc) { deck = deck.slice(0, N - 1); deck.splice(2 + Math.floor(Math.random() * (deck.length - 2)), 0, tc); } } catch (e) {} }
     // ★2026-11-05：📇 ことばカード（js/kotoba-cards.js）を 1まい「この ことばの いみは？」で まぜる（書かずに えらぶ）
     var kc = kotobaCard(); if (kc && deck.length) { deck[deck.length - 1] = kc; shuffle(deck); }
     return deck;
@@ -187,14 +192,14 @@
   }
   function cardHtml() {
     var c = ui.deck[ui.i], q = ui.sub ? c.q2 : c.q, ord = ui.ord;
-    var head = '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#a16207"><span>' + (ui.i + 1) + ' ／ ' + ui.deck.length + (ui.again ? '（もう一度）' : '') + (c.kid ? '　📇 ことばカード' : c.tool ? '　🔭 どの どうぐ？' : c.fh ? '　📈 ふえた？へった？' : c.nt ? '　🔤 にてる ことば' + (ui.sub ? '（なぜ？）' : '') : c.ch ? '　🌟 ちょっと ながい 問題' : '') + '</span><span>⭐ すらすら ' + ui.fast + '</span></div>' +
+    var head = '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#a16207"><span>' + (ui.i + 1) + ' ／ ' + ui.deck.length + (ui.again ? '（もう一度）' : '') + (c.label ? '　' + c.label + (ui.sub ? '（なぜ？）' : '') : c.kid ? '　📇 ことばカード' : c.tool ? '　🔭 どの どうぐ？' : c.fh ? '　📈 ふえた？へった？' : c.nt ? '　🔤 にてる ことば' + (ui.sub ? '（なぜ？）' : '') : c.ch ? '　🌟 ちょっと ながい 問題' : '') + '</span><span>⭐ すらすら ' + ui.fast + '</span></div>' +
       '<div style="height:8px;background:#fef3c7;border-radius:999px;overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:' + Math.round(ui.i / ui.deck.length * 100) + '%;background:linear-gradient(90deg,#f59e0b,#ea580c)"></div></div>';
     var qs = '<div style="background:#fff;border:2px solid #fde68a;border-radius:16px;padding:12px;font-size:15.5px;font-weight:900;line-height:1.6">' + esc(plain(q.q)) + '</div>';
     if (ui.res) {
       var ok = ui.res.ok, slow = ui.res.slow;
       return head + qs + '<div style="margin-top:8px;border-radius:14px;padding:10px 12px;font-weight:900;line-height:1.6;background:' + (ok && !slow ? "#dcfce7" : ok ? "#fef9c3" : "#fee2e2") + '">' +
-        (ok && !slow ? "⭐ すらすら！（" + (ui.res.ms / 1000).toFixed(1) + "びょう）" : ok ? "⭕ 正解。でも " + (ui.res.ms / 1000).toFixed(1) + "びょう かかったね。すらすら に なるまで また 出すよ" : c.nt ? "❌ 答えは「" + esc(c.ans) + "」。わけ：" + esc(c.why) + "。この カードは さいごに もう一度 出るよ" : "❌ 答えは「" + esc(q.a[q.c]) + "」。この カードは さいごに もう一度 出るよ") +
-        ((c.nt ? c.d : q.job_desc) && !(ok && !slow) ? '<div style="font-size:12.5px;font-weight:700;margin-top:4px">' + esc(plain(c.nt ? c.d : q.job_desc)) + '</div>' : '') + '</div>' +
+        (ok && !slow ? "⭐ すらすら！（" + (ui.res.ms / 1000).toFixed(1) + "びょう）" : ok ? "⭕ 正解。でも " + (ui.res.ms / 1000).toFixed(1) + "びょう かかったね。すらすら に なるまで また 出すよ" : c.ans ? "❌ 答えは「" + esc(c.ans) + "」。わけ：" + esc(c.why) + "。この カードは さいごに もう一度 出るよ" : "❌ 答えは「" + esc(q.a[q.c]) + "」。この カードは さいごに もう一度 出るよ") +
+        ((c.d || q.job_desc) && !(ok && !slow) ? '<div style="font-size:12.5px;font-weight:700;margin-top:4px;white-space:pre-line">' + esc(plain(c.d || q.job_desc)) + '</div>' : '') + '</div>' +
         '<div style="text-align:center;margin-top:10px"><button type="button" data-sp="next" style="' + BIG + '">つぎ ▶</button></div>';
     }
     return head + qs + ord.map(function (j) { return '<button type="button" data-sp="ans" data-v="' + j + '" style="' + BTN + '">' + esc(q.a[j]) + '</button>'; }).join("");
@@ -223,11 +228,12 @@
     // ★2026-11-26 2だんかいの カード（にてる ことば）：① どっち？ → ② なぜ？。① の あと 箱は まだ さわらない
     if (c.q2 && !ui.sub) {
       var ok1 = Number(j) === c.q.c;
-      if (!ok1) { if (c.nt && window.niteAnswered && !ui.again) { try { window.niteAnswered(c.nt, false, 1); } catch (e) {} } }
+      if (!ok1) { if (c.nt && window.niteAnswered && !ui.again) { try { window.niteAnswered(c.nt, false, 1); } catch (e) {} } if (c.onAns && !ui.again) { try { c.onAns(false, 1); } catch (e) {} } }
       else { ui.sub = { ms: Date.now() - (ui.t0 || Date.now()) }; ui.ord = shuffle(c.q2.a.map(function (_, k) { return k; })); render(); return; }
     }
     var qq = ui.sub ? c.q2 : c.q, ms = Date.now() - (ui.t0 || Date.now()) + (ui.sub ? ui.sub.ms : 0), ok = Number(j) === qq.c, slow = ms > (c.ch ? SLOW_CH_MS : SLOW_MS);
     if (c.nt && ui.sub && window.niteAnswered && !ui.again) { try { window.niteAnswered(c.nt, ok, 2); } catch (e) {} }
+    if (c.onAns && !ui.again && (ui.sub || ok || !c.q2)) { try { c.onAns(ok, ui.sub ? 2 : 1); } catch (e) {} }
     var b = getBox(c.k) || 0;
     if (!ui.again) {
       if (ok && !slow) { b = Math.min(5, b + 1); ui.fast++; }

@@ -42,6 +42,10 @@
   window.fueheCard = function (getBox, getDue, today) {
     var due = [], fresh = [];
     ITEMS.forEach(function (x) { var k = "fh::" + x[0], b = getBox(k); if (b == null) fresh.push(x); else if (getDue(k) <= today) due.push(x); });
+    // 2026-12-10 にがい カード（3回いじょう 出て 正答 半分 未満）は 1日おきに 休ませる
+    var st = (sd() && sd().fuehe && sd().fuehe.s) || {};
+    function hard(x) { var v = st[x[0]]; return v && v[0] >= 3 && v[1] * 2 < v[0]; }
+    if (day() % 2 === 1) { var easy = due.filter(function (x) { return !hard(x); }); due = easy.length ? easy : (fresh.length ? [] : due); }
     var pickFrom = due.length ? due : fresh; if (!pickFrom.length) return null;
     var it = pickFrom[(day() + pickFrom.length) % pickFrom.length];
     var a = [it[3]].concat([F, H, K].filter(function (w) { return w !== it[3]; }));

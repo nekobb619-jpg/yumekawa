@@ -83,6 +83,10 @@
   window.niteCard = function (getBox, getDue, today) {
     var due = [], fresh = [];
     ITEMS.forEach(function (x) { var k = "nt::" + x.id, b = getBox(k); if (b == null) fresh.push(x); else if (getDue(k) <= today) due.push(x); });
+    // 2026-12-10 にがい カード（3回いじょう 出て 正答 半分 未満）は 1日おきに 休ませる（毎日 同じ カードで あてずっぽうに なって いた）
+    var st = (sd() && sd().nite && sd().nite.s) || {};
+    function hard(x) { var v = st[x.id]; return v && v[0] >= 3 && v[1] * 2 < v[0]; }
+    if (day() % 2 === 1) { var easy = due.filter(function (x) { return !hard(x); }); due = easy.length ? easy : (fresh.length ? [] : due); }
     var from = due.length ? due : fresh; if (!from.length) return null;
     var it = from[(day() + from.length) % from.length];
     return { k: "nt::" + it.id, sid: "nitekotoba", ch: true, nt: it.id,
