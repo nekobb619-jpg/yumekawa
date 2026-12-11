@@ -115,6 +115,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:5px">' + dots + '</div>' +
       (done ? '<div style="margin-top:8px;background:#16a34a;color:#fff;border-radius:12px;padding:8px;text-align:center;font-weight:900">🎉 たっせい！</div>'
             : '<div style="margin-top:6px;font-size:11px;font-weight:700;color:#92400e">自学ノートを 書いたら、お父さんに 見せてね。お父さんが たしかめると ノートの 番号が ふえるよ。</div>') +
+      (window.openAshiato ? '<button type="button" onclick="window.openAshiato()" style="margin-top:8px;border:none;border-radius:12px;padding:7px 12px;background:#fff;color:#0f766e;font:900 12.5px \'Zen Maru Gothic\',sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(15,118,110,.25)">📚 これまでの あしあとを 見る</button>' : '') +
       '</section>';
   }
   function render() {

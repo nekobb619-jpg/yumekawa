@@ -533,6 +533,7 @@
       '<div style="font-size:12px;font-weight:700;color:#7a6985;text-align:center;margin:4px 0 8px;line-height:1.6;">まよったら 上の 3つから 1つ えらぶだけ。<br>ノート 1ページ（横書き 1行 15マス）に 入る 形に して あるよ。📌 ＝ いま 学校で 習って いる 単元　⏳ ＝ もうすぐ 習う 単元　⭐ ＝ 今の 勉強と つながる ネタ</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;">' + nowChip + '<button style="' + BTN + 'padding:7px 9px;font-size:12px;' + (k === "all" ? "background:#db2777;color:#fff;" : "background:#fce7f3;color:#9d174d;") + '" onclick="window.openJigakuNote(\'all\')">🎲 おまかせ 3つ</button>' + chips + '</div>' +
       cards +
+      (window.openAshiato ? '<button style="' + BTN + 'width:100%;margin-top:10px;padding:11px;font-size:14px;color:#0f766e;background:#ccfbf1;" onclick="window.closeJigakuNote();window.openAshiato(\'tane\')">🌱 前の つづきから えらぶ（まなびの あしあと）</button>' : '') +
       '<button style="' + BTN + 'width:100%;margin-top:10px;padding:11px;font-size:14px;color:#92400e;background:#fef3c7;" onclick="window.openYokatta()">🌼 今日の よかった を 書く（よかった帳）</button>' +
       '<button style="' + BTN + 'width:100%;margin-top:8px;padding:10px;font-size:13px;color:#7e22ce;background:#f3e8ff;" onclick="window.closeJigakuNote()">とじる</button>');
   };
