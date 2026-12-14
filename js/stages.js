@@ -1076,6 +1076,16 @@
       subject: "国語",
       category: "漢字（4年）",
       grade: "4年生",
+      id: "国語/漢字/yomikaki02",
+      name: "4年の 漢字 読み書き②（読み・同じ 読みの 字・送りがな）",
+      reward: 10, showCount: 10, video_url: "", lab_url: "",
+      // ★2026-12-14追加（保護者：ドリル「漢字の 読み書き②」の 復習を アプリ内の 問題で。文は オリジナル）
+      created: "2026-12-14"
+    },
+    {
+      subject: "国語",
+      category: "漢字（4年）",
+      grade: "4年生",
       id: "国語/漢字/imi01",
       name: "いろいろな 意味を 表す 漢字（生・明・手・長・重・上）",
       reward: 10, showCount: 8, video_url: "", lab_url: "https://nekobb619-jpg.github.io/yumekawa/lab/国語/lab_kanji_imi.html",

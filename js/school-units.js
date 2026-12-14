@@ -62,7 +62,7 @@
     {"id": "u046", "name": "筆者の考えと自分の考え", "subject": "国語", "from": "2027-01-18", "to": "2027-02-05", "term": "3", "stages": ["国語/論理/tairitsu01"], "jigaku": []},
     {"id": "u047", "name": "読点の打ち方・作文", "subject": "国語", "from": "2027-02-01", "to": "2027-02-26", "term": "3", "stages": ["国語/言葉/setsuzoku01"], "jigaku": []},
     {"id": "u048", "name": "慣用句・ことば（通年）", "subject": "国語", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["国語/慣用句/kanyoku01", "国語/ローマ字/romaji301"], "jigaku": []},
-    {"id": "u049", "name": "漢字（4年・漢検7級）", "subject": "国語", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["漢検/7級/dai1kai", "漢検/7級/dai2kai", "国語/漢字/tsukaiwake01"], "jigaku": ["同じ 部首の 漢字あつめ"]},
+    {"id": "u049", "name": "漢字（4年・漢検7級）", "subject": "国語", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["漢検/7級/dai1kai", "漢検/7級/dai2kai", "国語/漢字/tsukaiwake01", "国語/漢字/yomikaki02"], "jigaku": ["同じ 部首の 漢字あつめ"]},
     {"id": "u050", "name": "外国語活動（通年）", "subject": "英語", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["英語/あいさつ/english401", "英語/曜日と天気/english403", "英語/時刻/english404", "英語/文房具/english405", "英語/学校の場所/english406", "英語/一日の生活/english407", "英語/メニュー/english402"], "jigaku": []},
     {"id": "u051", "name": "総合（テーマ探究）【環境】未来の地球を守ろう", "subject": "探究", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["社会/ごみ/gomi01", "社会/水道/josuijo01", "探究/調べ方/shirabe01", "探究/データ/data01"], "jigaku": []},
     {"id": "u052", "name": "総合（情報教育）プログラミング・情報モラル", "subject": "探究", "from": "2026-04-08", "to": "2027-03-19", "term": "0", "stages": ["探究/プログラミング/prog01", "探究/プログラミング/prog02", "探究/情報/net_ethics01", "探究/情報/net_ethics02"], "jigaku": []},
