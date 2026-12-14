@@ -3520,14 +3520,42 @@ window.buildSplitSavePayloads = function (data) {
 };
 // ext行を読み込み、本体に合流させる。ext行にまだ履歴が無い（作られたばかりの行）場合は、本体行の履歴をそのまま使う。
 //   skipMerge：端末の未同期データを優先した場合（端末側に全データがそろっている）は合流させない。
+// ★2026-12-14 ext行 安全装置（12/12 に ext行が 41,961字 → 7,223字 に 上書きされ 履歴が きえた）：
+//   ① ext行に 履歴の 項目が 1つも ない（読み込みが 空）ときは、この 起動中 ext行を 保存しない（_extGuard="empty"）。
+//   ② 送る ext が 読みこんだ ときの 半分より 小さく なる（10,000字 こえの とき）なら ext行を 保存しない。LOG「⚠️ext保存を止めた」1日1回。
+//   ③ 端末を 優先する とき（skipMerge）でも、端末の ext が サーバーの 半分より 小さければ 合流させる。
+//   ④ 合流は answerDaily（日ごと）・kotoba・kotobaStar・speedRev.c を「両方の 和」に する（サーバーに ない 日・カードは 端末の ものを のこす）。ほかは 今まで どおり サーバー。
+window.extUnionMerge = function (k, local, server) {
+  try {
+    if (!local || typeof local !== "object" || Array.isArray(local) || !server || typeof server !== "object" || Array.isArray(server)) return server;
+    if (k === "answerDaily" || k === "kotoba" || k === "kotobaStar") { const o = Object.assign({}, local); Object.keys(server).forEach(function (x) { o[x] = server[x]; }); return o; }
+    if (k === "speedRev") {
+      const o = Object.assign({}, local, server), c = Object.assign({}, local.c || {});
+      Object.keys(server.c || {}).forEach(function (x) { c[x] = Math.max(+server.c[x] || 0, +c[x] || 0); });
+      o.c = c; return o;
+    }
+  } catch (e) {}
+  return server;
+};
 window.loadExtSaveData = function (id, skipMerge) {
   return window.postToGAS({ action: "LOGIN", playerId: id + window.SAVE_EXT_SUFFIX }).then(function (res) {
     if (!res || res.status !== "SUCCESS" || window.playerId !== id) return;
     const ext = res.playerData || {};
+    const hasExt = window.SAVE_EXT_FIELDS.some(function (k) { return ext[k] !== undefined; });
+    const coreHasExt = window.SAVE_EXT_FIELDS.some(function (k) { return window.saveData && window.saveData[k] !== undefined; });
+    let serverLen = 0; try { serverLen = JSON.stringify(ext).length; } catch (e) {}
+    window._extLoadedLen = serverLen;
+    // 空の ext は、たくさん 解いて きた 人（ext行が もう ある はずの 人）だけ「読みこみ 失敗」と みなす。はじめての 人は ext行を 作る。
+    window._extGuard = (!hasExt && window.saveData && (+window.saveData.totalAnswersCount || 0) > 300) ? "empty" : "";
+    if (window._extGuard) try { window.syncWithGoogleSpreadsheet("LOG", { stage: "⚠️ext保存を止めた", msg: "ext行の 読みこみが 空（" + serverLen + "字）→ この 起動中は ext行を 保存しない" }); } catch (e) {}
+    if (skipMerge && hasExt) {
+      let localLen = 0; try { const tmp = {}; window.SAVE_EXT_FIELDS.forEach(function (k) { if (window.saveData[k] !== undefined) tmp[k] = window.saveData[k]; }); localLen = JSON.stringify(tmp).length; } catch (e) {}
+      if (serverLen > 10000 && localLen < serverLen * 0.5) skipMerge = false;
+    }
     if (!skipMerge) {
       let merged = false;
       window.SAVE_EXT_FIELDS.forEach(function (k) {
-        if (ext[k] !== undefined) { window.saveData[k] = ext[k]; merged = true; }
+        if (ext[k] !== undefined) { window.saveData[k] = window.extUnionMerge(k, window.saveData[k], ext[k]); merged = true; }
       });
       if (merged) {
         window.saveData = window.normalizeSaveData(window.saveData);
@@ -3582,7 +3610,17 @@ window.saveGame = function() {
       let payloads;
       if (window.saveExtLoadedFor === playerIdAtQueue && window.playerId === playerIdAtQueue) {
         const split = window.buildSplitSavePayloads(window.saveData);
-        payloads = [{ id: playerIdAtQueue, data: split.core }, { id: playerIdAtQueue + window.SAVE_EXT_SUFFIX, data: split.ext }];
+        payloads = [{ id: playerIdAtQueue, data: split.core }];
+        // ★2026-12-14 ext行 安全装置 ②：読みこみが 空 か、送る ext が 読みこんだ ときの 半分より 小さい なら ext行は 送らない
+        let extLen = 0; try { extLen = JSON.stringify(split.ext).length; } catch (e) {}
+        const shrunk = (window._extLoadedLen || 0) > 10000 && extLen < window._extLoadedLen * 0.5;
+        if (window._extGuard || shrunk) {
+          const dk = new Date().toISOString().slice(0, 10);
+          if (window._extStopWarnDay !== dk) { window._extStopWarnDay = dk; try { window.syncWithGoogleSpreadsheet("LOG", { stage: "⚠️ext保存を止めた", msg: (window._extGuard ? "読みこみが 空" : "ext が 小さく なった") + "（よみこみ " + (window._extLoadedLen || 0) + "字 → いま " + extLen + "字）" }); } catch (e) {} }
+        } else {
+          payloads.push({ id: playerIdAtQueue + window.SAVE_EXT_SUFFIX, data: split.ext });
+          window._extLoadedLen = Math.max(extLen, 1);
+        }
       } else {
         window.trimSaveObjectToLimit(window.saveData, window.SAVE_SAFE_LIMIT);
         payloads = [{ id: playerIdAtQueue, data: window.saveData }];

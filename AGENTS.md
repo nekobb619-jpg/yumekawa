@@ -450,3 +450,8 @@
 - 2026-12-11 📚 `js/ashiato.js` まなびの あしあと（保護者「採用」：自学ノート・テストで やった ことを 本人が 思い返せる ように、情報過多に しない）：自学ノートと テストを 月ごとに 1行（✨ できた こと・💡 コツ）。点数・おこづかいは 出さない。🧠 思い出し 1日 1問（5〜35日 前の 記録から 3択・14日 いないに 正解した ものは 出さない・ごほうび なし）、🌱 つぎの 自学の たね（21日 いないの 記録の tane、1記録 1つ・3つまで）。入口：☰メニュー（どうぐばこ）・お父さんミッションの カード・自学ノートの ネタえらび（「🌱 前の つづきから えらぶ」）。ホームには ふやさない。データは ITEMS に Claude が 足す（自学ノートの 写真 → papa-mission confirmed・ポータル notes と いっしょに 1行、テストの 写真 → ポータル allowTests と いっしょに 1行。名前・点数・テストの 文は 書かない）。saveData.ashiato {d, log}（ext 行）、LOG「📚あしあと」。
 - 2026-12-12 papa-mission 確認ずみ No.63（ことわざ）。あしあと n63。
 - 2026-12-14 papa-mission 確認ずみ No.64（小数 ×10 で 整数に）。あしあと n64。
+- 2026-12-14 💾 ext行 安全装置（index.html loadExtSaveData・saveGame）：12/12 16:43 に りお の ext行が 41,961字 → 7,223字 に 上書きされ、answerDaily の 前の 日・speedRev・ことばカード・よかった帳 などが きえた（本体行は ぶじ。backup_db の 12/12 に のこって いた）。
+  ① ext行の 読みこみが 空（SAVE_EXT_FIELDS が 1つも ない）で、totalAnswersCount が 300 こえの 人 → その 起動中は ext行を 送らない（window._extGuard="empty"）。はじめての 人は 今まで どおり ext行を 作る。
+  ② 送る ext が 読みこんだ ときの 半分 未満（読みこみ 10,000字 こえ）→ ext行を 送らない。どちらも LOG「⚠️ext保存を止めた」（1日1回）。window._extLoadedLen は ext を 送るたびに 更新。
+  ③ 端末優先（skipMerge）でも 端末の ext が サーバーの 半分 未満なら 合流する。④ 合流は window.extUnionMerge：answerDaily・kotoba・kotobaStar は キーの 和（同じ キーは サーバー）、speedRev.c は カードごとに 大きい ほう。ほかは サーバー。
+  たしかめ（Playwright・GAS モック・テストくん）：空の ext → ext を 送らない／ふつう → 送る／端末優先＋小さい 端末 → 和で 合流して 送る。
