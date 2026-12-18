@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角度の きまり ラボ 📏</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者：外角・内角・角度の 関係・図形の 関係の ラボ）。
+     ① 一直線 180°・1回転 360°（4年）② 向かい合う 角は 同じ（対頂角）③ 三角形の 3つの 角の 和 180°（5年の よしゅう）
+     ④ 外角＝となりに ない 2つの 内角の 和 ⑤ 四角形は 360°（三角形 2つ）⑥ チャレンジ 8問。頂点は ゆびで 動かせる。セーブ・GAS なし。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --ok: #059669; --ng: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #f5f3ff; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; margin-bottom: 8px; }
+  .tabs { display: flex; gap: 5px; margin: 8px 0; flex-wrap: wrap; }
+  .tabs button, .btn { border: none; border-radius: 12px; padding: 8px 10px; font: 900 12.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #ede9fe; color: #4c1d95; min-height: 40px; }
+  .tabs button[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+  svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+  input[type=range] { width: 100%; height: 32px; }
+  .big { font-size: 20px; font-weight: 900; text-align: center; margin: 4px 0; }
+  .tip { background: #fef9c3; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; margin-top: 6px; }
+  .tag5 { display: inline-block; font-size: 11px; background: #fce7f3; color: #be185d; border-radius: 999px; padding: 0 8px; margin-left: 4px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .choices button { border: 2px solid #ddd6fe; background: #fff; border-radius: 12px; padding: 10px; font: 900 15px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 44px; }
+  .choices button.ok { border-color: var(--ok); background: #ecfdf5; } .choices button.ng { border-color: var(--ng); background: #fff1f2; }
+  .msg { min-height: 1.6em; font-weight: 900; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .hint { font-size: 12.5px; color: var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📏 角度の きまり ラボ</h1>
+  <div class="lead">線や 三角形を 動かしても、ずっと 変わらない「きまり」が ある。動かして 見つけよう。</div>
+  <div class="tabs" role="group" aria-label="モード">
+    <button type="button" data-tab="line" aria-pressed="true">① 一直線</button>
+    <button type="button" data-tab="cross" aria-pressed="false">② 向かい合う角</button>
+    <button type="button" data-tab="tri" aria-pressed="false">③ 三角形</button>
+    <button type="button" data-tab="ext" aria-pressed="false">④ 外の 角</button>
+    <button type="button" data-tab="quad" aria-pressed="false">⑤ 四角形</button>
+    <button type="button" data-tab="quiz" aria-pressed="false">⑥ チャレンジ</button>
+  </div>
+  <div id="view"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const R = Math.PI / 180, D = 180 / Math.PI;
+  const P = (cx, cy, r, deg) => [cx + r * Math.cos(deg * R), cy - r * Math.sin(deg * R)];
+  const C = ["#38bdf8", "#f472b6", "#fbbf24", "#34d399"];
+  function sector(cx, cy, r, a0, a1, col) { // a0→a1 反時計回り（度）
+    let d = a1 - a0; while (d < 0) d += 360; while (d > 360) d -= 360;
+    const [x0, y0] = P(cx, cy, r, a0), [x1, y1] = P(cx, cy, r, a0 + d);
+    return `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1} Z" fill="${col}" opacity=".55"/>`;
+  }
+  const lab = (cx, cy, r, deg, t, col) => { const [x, y] = P(cx, cy, r, deg); return `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="900" fill="${col || "#0f172a"}">${t}</text>`; };
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let tab = "line";
+
+  /* ① 一直線・1回転 */
+  let la = 50;
+  function line() {
+    const cx = 250, cy = 170, r = 150;
+    const [x, y] = P(cx, cy, r, la);
+    let s = `<svg viewBox="0 0 500 200"><line x1="60" y1="${cy}" x2="440" y2="${cy}" stroke="#334155" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#334155" stroke-width="3"/>`;
+    s += sector(cx, cy, 52, 0, la, C[0]) + sector(cx, cy, 46, la, 180, C[1]) + lab(cx, cy, 80, la / 2, "ア " + la + "°") + lab(cx, cy, 80, (la + 180) / 2, "イ " + (180 - la) + "°") + `</svg>`;
+    $("#view").innerHTML = `<div class="card">スライダーで 線を 回そう。ア と イ を 足すと？${s}<input type="range" min="10" max="170" value="${la}" id="r1" aria-label="角ア"><div class="big">${la}° ＋ ${180 - la}° ＝ <span style="color:#7c3aed">180°</span></div>
+      <div class="tip">一直線の 角は 180°（半回転）。だから <b>イ ＝ 180 − ア</b>。1回転は 360°。</div></div>`;
+    $("#r1").oninput = (e) => { la = +e.target.value; line(); $("#r1").focus(); };
+  }
+
+  /* ② 向かい合う 角 */
+  let ca = 40;
+  function cross() {
+    const cx = 250, cy = 120, r = 150;
+    const [x1, y1] = P(cx, cy, r, ca), [x2, y2] = P(cx, cy, r, ca + 180);
+    let s = `<svg viewBox="0 0 500 240"><line x1="80" y1="${cy}" x2="420" y2="${cy}" stroke="#334155" stroke-width="3"/><line x1="${x2}" y1="${y2}" x2="${x1}" y2="${y1}" stroke="#334155" stroke-width="3"/>`;
+    s += sector(cx, cy, 48, 0, ca, C[0]) + sector(cx, cy, 44, ca, 180, C[1]) + sector(cx, cy, 48, 180, 180 + ca, C[0]) + sector(cx, cy, 44, 180 + ca, 360, C[1]);
+    s += lab(cx, cy, 74, ca / 2, "ア") + lab(cx, cy, 74, (ca + 180) / 2, "イ") + lab(cx, cy, 74, 180 + ca / 2, "ウ") + lab(cx, cy, 74, 180 + (ca + 180) / 2, "エ") + `</svg>`;
+    $("#view").innerHTML = `<div class="card">2本の 線が 交わると、角が 4つ できる。${s}<input type="range" min="15" max="165" value="${ca}" id="r2" aria-label="線の かたむき">
+      <div class="big"><span style="color:#0284c7">ア ＝ ウ ＝ ${ca}°</span>　<span style="color:#db2777">イ ＝ エ ＝ ${180 - ca}°</span></div>
+      <div class="tip">向かい合う 角は いつも 同じ。わけ：ア ＋ イ ＝ 180°（一直線）、イ ＋ ウ ＝ 180°（一直線）。だから ア と ウ は 同じ。</div></div>`;
+    $("#r2").oninput = (e) => { ca = +e.target.value; cross(); $("#r2").focus(); };
+  }
+
+  /* ③④ 三角形（頂点を ゆびで 動かす） */
+  let T = [[90, 210], [410, 210], [250, 50]], drag = -1;
+  const ang = (p, q, r) => { // 頂点 p の 角
+    const a1 = Math.atan2(q[1] - p[1], q[0] - p[0]), a2 = Math.atan2(r[1] - p[1], r[0] - p[0]);
+    let d = Math.abs(a1 - a2) * D; if (d > 180) d = 360 - d; return d;
+  };
+  const dirDeg = (p, q) => Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * D; // 画面の 上を ＋
+  function triAngles() {
+    let a = [ang(T[0], T[1], T[2]), ang(T[1], T[2], T[0]), ang(T[2], T[0], T[1])].map(Math.round);
+    const fix = 180 - (a[0] + a[1] + a[2]); a[2] += fix; // 表示の 四捨五入で 179 に ならない ように
+    return a;
+  }
+  function wedgeAt(p, q, r, rad, col) {
+    let s = dirDeg(p, q), e = dirDeg(p, r), d = e - s; while (d < -180) d += 360; while (d > 180) d -= 360;
+    return d >= 0 ? sector(p[0], p[1], rad, s, s + d, col) : sector(p[0], p[1], rad, s + d, s, col);
+  }
+  function triSvg(ext) {
+    const a = triAngles(), names = ["ア", "イ", "ウ"];
+    let s = `<svg viewBox="0 0 500 ${ext ? 260 : 300}" id="tsv">`;
+    if (ext) { const [bx, by] = T[1], dx = T[1][0] - T[0][0], dy = T[1][1] - T[0][1], L = Math.hypot(dx, dy); s += `<line x1="${bx}" y1="${by}" x2="${bx + dx / L * 80}" y2="${by + dy / L * 80}" stroke="#334155" stroke-width="3" stroke-dasharray="7 5"/>`; s += wedgeAt(T[1], [bx + dx, by + dy], T[2], 40, "#a78bfa"); }
+    s += `<polygon points="${T.map((p) => p.join(",")).join(" ")}" fill="#f8fafc" stroke="#334155" stroke-width="3"/>`;
+    T.forEach((p, i) => { s += wedgeAt(p, T[(i + 1) % 3], T[(i + 2) % 3], 30, C[i]); });
+    T.forEach((p, i) => {
+      const cx = (T[0][0] + T[1][0] + T[2][0]) / 3, cy = (T[0][1] + T[1][1] + T[2][1]) / 3, lx = p[0] + (cx - p[0]) * 0.3, ly = p[1] + (cy - p[1]) * 0.3;
+      s += `<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="13" font-weight="900">${names[i]} ${a[i]}°</text>`;
+      s += `<circle cx="${p[0]}" cy="${p[1]}" r="16" fill="#fff" stroke="#7c3aed" stroke-width="3" data-i="${i}" style="cursor:grab"/>`;
+    });
+    if (!ext) {
+      // 3つの 角を 一直線に ならべる
+      const bx = 250, by = 290; let st = 0;
+      s += `<line x1="100" y1="${by}" x2="400" y2="${by}" stroke="#334155" stroke-width="2"/>`;
+      a.forEach((v, i) => { s += sector(bx, by, 60, st, st + v, C[i]) + lab(bx, by, 76, st + v / 2, names[i]); st += v; });
+    } else {
+      const [bx, by] = T[1], dx = T[1][0] - T[0][0], dy = T[1][1] - T[0][1], L = Math.hypot(dx, dy), [ex, ey] = [bx + dx / L * 54, by + dy / L * 54 - 26];
+      s += `<text x="${ex}" y="${ey}" font-size="14" font-weight="900" fill="#6d28d9">外 ${180 - a[1]}°</text>`;
+    }
+    return s + `</svg>`;
+  }
+  function bindDrag(redraw) {
+    const sv = $("#tsv"), pt = (e) => { const b = sv.getBoundingClientRect(), vb = sv.viewBox.baseVal; return [Math.max(20, Math.min(480, (e.clientX - b.left) / b.width * vb.width)), Math.max(20, Math.min(vb.height - (tab === "tri" ? 90 : 20), (e.clientY - b.top) / b.height * vb.height))]; };
+    sv.addEventListener("pointerdown", (e) => { const c = e.target.closest("circle[data-i]"); if (!c) return; drag = +c.dataset.i; sv.setPointerCapture(e.pointerId); });
+    sv.addEventListener("pointermove", (e) => { if (drag < 0) return; const p = pt(e), old = T[drag].slice(); T[drag] = p; const a = triAngles(); if (a.some((v) => v < 8)) T[drag] = old; redraw(); });
+    sv.addEventListener("pointerup", () => { drag = -1; });
+  }
+  function tri() {
+    const a = triAngles();
+    $("#view").innerHTML = `<div class="card">⚪ を ゆびで 動かして、いろいろな 三角形に しよう。<span class="tag5">5年の よしゅう</span><div id="tbox">${triSvg(false)}</div>
+      <div class="big" id="tsum">${a[0]}° ＋ ${a[1]}° ＋ ${a[2]}° ＝ <span style="color:#7c3aed">180°</span></div>
+      <div class="tip">下の 線の 上に 3つの 角を ならべると、ぴったり 一直線（180°）。<b>どんな 三角形でも 3つの 角を 足すと 180°</b>。三角定規（90＋60＋30、90＋45＋45）でも たしかめよう。</div>
+      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" data-pre="r">直角三角形</button><button type="button" class="btn" data-pre="e">正三角形</button><button type="button" class="btn" data-pre="i">二等辺三角形</button></div></div>`;
+    const redraw = () => { $("#tbox").innerHTML = triSvg(false); const b = triAngles(); $("#tsum").innerHTML = `${b[0]}° ＋ ${b[1]}° ＋ ${b[2]}° ＝ <span style="color:#7c3aed">180°</span>`; bindDrag(redraw); };
+    bindDrag(redraw);
+    $("#view").querySelectorAll("[data-pre]").forEach((b) => b.onclick = () => { T = { r: [[110, 210], [390, 210], [110, 50]], e: [[130, 210], [370, 210], [250, 2]], i: [[110, 210], [390, 210], [250, 60]] }[b.dataset.pre].map((p) => p.slice()); if (b.dataset.pre === "e") T[2] = [250, 210 - 240 * Math.sqrt(3) / 2]; redraw(); });
+  }
+  function ext() {
+    const a = triAngles();
+    $("#view").innerHTML = `<div class="card">三角形の 1つの 辺を のばすと、外に 角が できる（外角）。⚪ を 動かして くらべよう。<span class="tag5">5年の よしゅう</span><div id="tbox">${triSvg(true)}</div>
+      <div class="big" id="tsum"></div>
+      <div class="tip"><b>外の 角 ＝ となりに ない 2つの 角の 和</b>（ア ＋ ウ）。わけ：イ ＋ 外 ＝ 180°（一直線）、ア ＋ イ ＋ ウ ＝ 180°（三角形）。だから 外 ＝ ア ＋ ウ。</div></div>`;
+    const put = () => { const b = triAngles(); $("#tsum").innerHTML = `外 ${180 - b[1]}° ＝ ア ${b[0]}° ＋ ウ ${b[2]}°`; };
+    const redraw = () => { $("#tbox").innerHTML = triSvg(true); put(); bindDrag(redraw); };
+    put(); bindDrag(redraw);
+  }
+
+  /* ⑤ 四角形 */
+  let Q4 = [[80, 220], [420, 220], [380, 60], [140, 40]];
+  function quad() {
+    const angs = Q4.map((p, i) => Math.round(ang(p, Q4[(i + 1) % 4], Q4[(i + 3) % 4])));
+    const fix = 360 - angs.reduce((x, y) => x + y, 0); angs[3] += fix;
+    let s = `<svg viewBox="0 0 500 250" id="qsv"><polygon points="${Q4.map((p) => p.join(",")).join(" ")}" fill="#f8fafc" stroke="#334155" stroke-width="3"/><line x1="${Q4[0][0]}" y1="${Q4[0][1]}" x2="${Q4[2][0]}" y2="${Q4[2][1]}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="7 5"/>`;
+    Q4.forEach((p, i) => { s += wedgeAt(p, Q4[(i + 1) % 4], Q4[(i + 3) % 4], 28, C[i]); const cx = 250, cy = 135, lx = p[0] + (cx - p[0]) * 0.28, ly = p[1] + (cy - p[1]) * 0.28; s += `<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="13" font-weight="900">${angs[i]}°</text><circle cx="${p[0]}" cy="${p[1]}" r="15" fill="#fff" stroke="#7c3aed" stroke-width="3" data-i="${i}"/>`; });
+    s += `</svg>`;
+    $("#view").innerHTML = `<div class="card">⚪ を 動かそう。4つの 角の 和は？<span class="tag5">5年の よしゅう</span>${s}<div class="big">${angs.join("° ＋ ")}° ＝ <span style="color:#7c3aed">360°</span></div>
+      <div class="tip">点線で 2つの 三角形に 分けると、180° × 2 ＝ <b>360°</b>。長方形（90°が 4つ）でも 360°。</div></div>`;
+    const sv = $("#qsv"); let dq = -1;
+    sv.addEventListener("pointerdown", (e) => { const c = e.target.closest("circle[data-i]"); if (!c) return; dq = +c.dataset.i; sv.setPointerCapture(e.pointerId); });
+    sv.addEventListener("pointermove", (e) => {
+      if (dq < 0) return; const b = sv.getBoundingClientRect(), old = Q4[dq].slice();
+      Q4[dq] = [Math.max(20, Math.min(480, (e.clientX - b.left) / b.width * 500)), Math.max(20, Math.min(235, (e.clientY - b.top) / b.height * 250))];
+      // へこんだ 四角形に しない
+      const cr = (o, a, b2) => (a[0] - o[0]) * (b2[1] - o[1]) - (a[1] - o[1]) * (b2[0] - o[0]);
+      const sg = Q4.map((p, i) => Math.sign(cr(p, Q4[(i + 1) % 4], Q4[(i + 2) % 4])));
+      if (!sg.every((v) => v === sg[0])) Q4[dq] = old; quad();
+    });
+  }
+
+  /* ⑥ チャレンジ */
+  const QS = [
+    { t: "一直線の 上で、ア が 65° の とき、となりの イ は？", a: 115, ch: [115, 125, 25, 65], h: "一直線は 180°。180 − 65" },
+    { t: "1回転は 何度？", a: 360, ch: [360, 180, 270, 90], h: "半回転（一直線）が 180°。それが 2つ" },
+    { t: "2本の 線が 交わって できた 角。ア が 40° の とき、向かい合う ウ は？", a: 40, ch: [40, 140, 50, 320], h: "向かい合う 角は 同じ" },
+    { t: "2本の 線が 交わって できた 角。ア が 40° の とき、となりの イ は？", a: 140, ch: [140, 40, 50, 320], h: "となりどうしは 一直線で 180°" },
+    { t: "三角形の 2つの 角が 50° と 60°。のこりの 角は？", a: 70, ch: [70, 110, 80, 250], h: "3つで 180°。180 − 50 − 60" },
+    { t: "直角三角形で、1つの 角が 35°。のこりの 角は？", a: 55, ch: [55, 65, 145, 35], h: "直角は 90°。180 − 90 − 35" },
+    { t: "三角形の 内側の 角が 50° と 70°。のこりの 角の 外側の 角（外角）は？", a: 120, ch: [120, 60, 110, 130], h: "外の 角 ＝ となりに ない 2つの 角の 和" },
+    { t: "四角形の 3つの 角が 90°・90°・100°。のこりの 角は？", a: 80, ch: [80, 100, 90, 170], h: "四角形は 360°。360 − 90 − 90 − 100" }
+  ];
+  let qi = 0, sc = 0, tr = false, ord = shuffle(QS.map((_, i) => i));
+  function quiz() {
+    if (qi >= ord.length) { $("#view").innerHTML = `<div class="card big">🎉 ${sc} / ${ord.length} 問 1回目で 正解！</div><div class="card tip">💡 考えるポイント：<b>一直線 180°・1回転 360°・三角形 180°・四角形 360°</b>。わからない 角は「わかって いる 角を 全体から 引く」。</div><button class="btn" id="ag">もう一度</button>`; $("#ag").onclick = () => { qi = 0; sc = 0; ord = shuffle(ord); quiz(); }; return; }
+    const q = QS[ord[qi]]; tr = false;
+    $("#view").innerHTML = `<div class="card"><div class="hint">${qi + 1} / ${ord.length}</div>${q.t}<div class="choices">${shuffle(q.ch).map((c) => `<button type="button" data-v="${c}">${c}°</button>`).join("")}</div><div class="msg" id="mq"></div></div>`;
+    $("#view").querySelectorAll(".choices button").forEach((b) => b.onclick = () => {
+      if (+b.dataset.v === q.a) { b.classList.add("ok"); if (!tr) sc++; $("#mq").className = "msg ok"; $("#mq").textContent = "⭕ " + q.a + "°！"; setTimeout(() => { qi++; quiz(); }, 900); }
+      else { tr = true; b.classList.add("ng"); $("#mq").className = "msg ng"; $("#mq").textContent = "ヒント：" + q.h; }
+    });
+  }
+
+  const F = { line, cross, tri, ext, quad, quiz };
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b)); F[tab](); });
+  F[tab]();
+}
+</script>
+</body>
+</html>

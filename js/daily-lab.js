@@ -10,6 +10,10 @@
   var BASE = "https://nekobb619-jpg.github.io/yumekawa/";
   // [ファイル, アイコン, 名前, ひとこと]（名前が ない ものは ステージ名から）
   var INFO = {
+    "lab/算数/lab_sankaku_jougi.html": ["📐", "三角定規 角度ラボ", "2まいの 三角定規で 75° や 105° を 作ろう"],
+    "lab/算数/lab_kakudo_kankei.html": ["📏", "角度の きまり ラボ", "一直線・向かい合う 角・三角形の 角を 動かして くらべよう"],
+    "lab/算数/lab_bunshoudai.html": ["✏️", "文章題 読みとり＆つくる ラボ", "聞かれて いる ことは どれ？ 答えから 問題を 作ろう"],
+    "lab/社会/lab_todofuken.html": ["🗾", "都道府県 すこしずつ マップ", "地方を 1つずつ。場所あて・名前あて・ヒントあて"],
     "lab/算数/lab_mawaru_nami.html": ["🎡", "回ると 波ラボ", "観覧車を「高さだけ」で 見ると 波に なる？"],
     "lab/社会/lab_shukushaku.html": ["🗺️", "しゅくしゃく ラボ", "地図の 1マスは 本当は 何m？"],
     "lab/探究/lab_hashiru.html": ["🏃", "はやく 走るラボ", "うでふり？ 歩はば？ はやさの しくみを しらべよう"],
@@ -39,8 +43,8 @@
     "lab/算数/lab_maker_tenbin.html": ["⚖️", "魔法の 天びんラボ", "左右が つりあうのは どこ？"],
     "lab/算数/lab_balance.html": ["⚖️", "てんびん 実験ラボ", "重さと きょりで つりあう？"]
   };
-  var EXTRA = ["lab/理科/lab_atataka_kuuki.html", "lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
-  var NEW = { "lab/理科/lab_atataka_kuuki.html": ["2026-12-09", "2026-12-15"], "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-08"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
+  var EXTRA = ["lab/算数/lab_sankaku_jougi.html", "lab/算数/lab_kakudo_kankei.html", "lab/算数/lab_bunshoudai.html", "lab/社会/lab_todofuken.html", "lab/理科/lab_atataka_kuuki.html", "lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
+  var NEW = { "lab/算数/lab_sankaku_jougi.html": ["2026-12-18", "2026-12-20"], "lab/算数/lab_kakudo_kankei.html": ["2026-12-21", "2026-12-23"], "lab/社会/lab_todofuken.html": ["2026-12-24", "2026-12-26"], "lab/算数/lab_bunshoudai.html": ["2026-12-27", "2026-12-29"],  "lab/理科/lab_atataka_kuuki.html": ["2026-12-09", "2026-12-15"], "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-08"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
 
   function today() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function iso() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

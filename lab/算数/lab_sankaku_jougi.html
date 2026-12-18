@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角定規 角度ラボ 📐</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者：図形、とくに 直角三角形や 三角定規を 使った 角度の 問題の ラボを）。
+     ① 2まいの 三角定規（30°・60°・90° と 45°・45°・90°）の 角を 当てる ② 2つの 角を 足す・引く を 図で 動かす（15°〜180°）
+     ③ チャレンジ 8問（えらぶだけ・まちがえたら ヒント）。セーブ・GAS なし。問題は オリジナル。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --a: #0ea5e9; --b: #f472b6; --c: #f59e0b; --ok: #059669; --ng: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #f0f9ff; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; margin-bottom: 8px; }
+  .tabs { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .tabs button, .btn { border: none; border-radius: 12px; padding: 9px 12px; font: 900 13px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #e0f2fe; color: #0c4a6e; min-height: 40px; }
+  .tabs button[aria-pressed="true"] { background: #0284c7; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+  svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .choices button { border: 2px solid #bae6fd; background: #fff; border-radius: 12px; padding: 10px; font: 900 15px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 44px; }
+  .choices button.ok { border-color: var(--ok); background: #ecfdf5; } .choices button.ng { border-color: var(--ng); background: #fff1f2; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .pill { border: 2px solid #e0f2fe; background: #fff; border-radius: 999px; padding: 6px 12px; font: 900 14px 'Zen Maru Gothic', sans-serif; cursor: pointer; color: var(--ink); min-height: 40px; }
+  .pill[aria-pressed="true"] { border-color: currentColor; }
+  .big { font-size: 22px; font-weight: 900; text-align: center; margin: 4px 0; }
+  .msg { min-height: 1.6em; font-weight: 900; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .hint { font-size: 12.5px; color: var(--sub); }
+  .tip { background: #fef9c3; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📐 三角定規 角度ラボ</h1>
+  <div class="lead">三角定規の 角は きまって いる。2まいを くっつけたり 重ねたり すると、いろいろな 角が 作れるよ。</div>
+  <div class="tabs" role="group" aria-label="モード">
+    <button type="button" data-tab="t1" aria-pressed="true">① 2まいの 三角定規</button>
+    <button type="button" data-tab="t2" aria-pressed="false">② 足す・引く</button>
+    <button type="button" data-tab="t3" aria-pressed="false">③ チャレンジ</button>
+  </div>
+  <div id="view"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const R = Math.PI / 180;
+  let tab = "t1";
+  const P = (cx, cy, r, deg) => [cx + r * Math.cos(deg * R), cy - r * Math.sin(deg * R)];
+  const arc = (cx, cy, r, a0, a1, col) => {
+    const [x0, y0] = P(cx, cy, r, a0), [x1, y1] = P(cx, cy, r, a1), big = (a1 - a0) > 180 ? 1 : 0;
+    return `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${big} 0 ${x1} ${y1} Z" fill="${col}" opacity=".35"/>`;
+  };
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ① 2まいの 三角定規：角を タップ → 何度？ */
+  const SQ = [
+    { name: "30°・60°・90° の 三角定規", pts: [[40, 200], [240, 200], [40, 85]], ang: [90, 30, 60], col: "#bae6fd" },
+    { name: "45°・45°・90° の 三角定規", pts: [[290, 200], [460, 200], [290, 30]], ang: [90, 45, 45], col: "#fbcfe8" }
+  ];
+  let q1 = null, found = {};
+  function t1() {
+    let s = `<svg viewBox="0 0 500 230" role="img" aria-label="2まいの 三角定規">`;
+    SQ.forEach((t, k) => {
+      s += `<polygon points="${t.pts.map((p) => p.join(",")).join(" ")}" fill="${t.col}" stroke="#334155" stroke-width="3"/>`;
+      t.pts.forEach((p, i) => {
+        const key = k + "-" + i, cx = (t.pts[0][0] + t.pts[1][0] + t.pts[2][0]) / 3, cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1]) / 3;
+        const lx = p[0] + (cx - p[0]) * 0.32, ly = p[1] + (cy - p[1]) * 0.32 + 5;
+        s += `<g style="cursor:pointer" data-k="${key}"><circle cx="${lx}" cy="${ly - 5}" r="19" fill="${found[key] ? "#fff" : "#fef08a"}" stroke="#334155"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${found[key] ? t.ang[i] + "°" : "？"}</text></g>`;
+      });
+      if (k === 0) s += `<rect x="40" y="186" width="14" height="14" fill="none" stroke="#334155" stroke-width="2"/>`;
+      else s += `<rect x="290" y="186" width="14" height="14" fill="none" stroke="#334155" stroke-width="2"/>`;
+    });
+    s += `</svg>`;
+    const all = Object.keys(found).length === 6;
+    $("#view").innerHTML = `<div class="card">黄色い「？」を おして、その 角が 何度か 当てよう。<div class="hint">□ の しるしは 直角（90°）。三角形の 3つの 角を 足すと いつも 180°。</div></div>
+      <div class="card">${s}<div id="q1"></div></div>
+      ${all ? `<div class="card tip">🎉 ぜんぶ 見つけた！ おぼえ方：<b>「さん・ろく・きゅう（30・60・90）」と「よん・ご・よん・ご・きゅう（45・45・90）」</b>。どちらも 足すと 180°。</div>` : ""}`;
+    $("#view svg").addEventListener("click", (e) => {
+      const g = e.target.closest("g[data-k]"); if (!g) return;
+      const [k, i] = g.dataset.k.split("-").map(Number); q1 = { k, i, a: SQ[k].ang[i] }; askQ1();
+    });
+  }
+  function askQ1() {
+    const opts = shuffle([30, 45, 60, 90]);
+    $("#q1").innerHTML = `<div style="margin-top:8px">この 角は 何度？（${SQ[q1.k].name}）</div><div class="choices">${opts.map((o) => `<button type="button" data-v="${o}">${o}°</button>`).join("")}</div><div class="msg" id="m1"></div>`;
+    $("#q1").querySelectorAll("button").forEach((b) => b.onclick = () => {
+      const v = +b.dataset.v;
+      if (v === q1.a) { b.classList.add("ok"); found[q1.k + "-" + q1.i] = 1; $("#m1").className = "msg ok"; $("#m1").textContent = "⭕ " + v + "°！"; setTimeout(t1, 700); }
+      else { b.classList.add("ng"); $("#m1").className = "msg ng"; $("#m1").textContent = q1.k === 0 ? "ちがうよ。この 三角定規は 30°・60°・90°。いちばん とがって いるのが 30°。" : "ちがうよ。この 三角定規は 直角の ほかの 2つが 同じ 大きさ（45°）。"; }
+    });
+  }
+
+  /* ② 足す・引く */
+  const ANG = [30, 45, 60, 90];
+  let A = 45, B = 30, op = "+";
+  function wedge(cx, cy, r, a0, a1, col, label) {
+    const [x0, y0] = P(cx, cy, r, a0), [x1, y1] = P(cx, cy, r, a1), mid = (a0 + a1) / 2, [lx, ly] = P(cx, cy, r * 0.55, mid);
+    return `<path d="M${cx} ${cy} L${x0} ${y0} L${x1} ${y1} Z" fill="${col}" stroke="#334155" stroke-width="2" opacity=".85"/>` + (label ? `<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">${label}</text>` : "");
+  }
+  function t2() {
+    const cx = 250, cy = 210, r = 170, res = op === "+" ? A + B : Math.abs(A - B);
+    let s = `<svg viewBox="0 0 500 230" role="img" aria-label="角の たし算と ひき算"><line x1="40" y1="${cy}" x2="470" y2="${cy}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>`;
+    if (op === "+") {
+      s += wedge(cx, cy, r, 0, A, "#bae6fd", A + "°") + wedge(cx, cy, r * 0.9, A, A + B, "#fbcfe8", B + "°");
+      s += `<path d="${(() => { const [a, b] = P(cx, cy, 46, 0), [c, d] = P(cx, cy, 46, A + B); return `M${a} ${b} A46 46 0 ${A + B > 180 ? 1 : 0} 0 ${c} ${d}`; })()}" fill="none" stroke="#f59e0b" stroke-width="5"/>`;
+    } else {
+      const hi = Math.max(A, B), lo = Math.min(A, B);
+      s += wedge(cx, cy, r, 0, hi, "#bae6fd", "") + wedge(cx, cy, r * 0.9, 0, lo, "#fbcfe8", lo + "°");
+      if (hi > lo) { const [lx, ly] = P(cx, cy, r * 0.62, (hi + lo) / 2); s += `<path d="${(() => { const [a, b] = P(cx, cy, 70, lo), [c, d] = P(cx, cy, 70, hi); return `M${a} ${b} A70 70 0 0 0 ${c} ${d}`; })()}" fill="none" stroke="#f59e0b" stroke-width="6"/><text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">？</text>`; }
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="4" fill="#334155"/></svg>`;
+    const pills = (v, set) => ANG.map((a) => `<button type="button" class="pill" data-set="${set}" data-v="${a}" aria-pressed="${a === v}" style="color:${set === "A" ? "#0369a1" : "#be185d"}">${a}°</button>`).join("");
+    $("#view").innerHTML = `<div class="card">三角定規の 角を 1つずつ えらんで、<b>くっつける（足す）</b>か <b>重ねる（引く）</b>か を きめよう。</div>
+      <div class="card"><div class="row"><span style="color:#0369a1">青の 定規</span>${pills(A, "A")}</div>
+      <div class="row"><span style="color:#be185d">ピンクの 定規</span>${pills(B, "B")}</div>
+      <div class="row"><button type="button" class="pill" data-op="+" aria-pressed="${op === "+"}">➕ くっつける</button><button type="button" class="pill" data-op="-" aria-pressed="${op === "-"}">➖ 重ねる</button></div>
+      ${s}<div class="big">${op === "+" ? `${A}° ＋ ${B}° ＝ <span style="color:#b45309">${res}°</span>` : `${Math.max(A, B)}° − ${Math.min(A, B)}° ＝ <span style="color:#b45309">${res}°</span>`}</div>
+      <div class="tip">${res === 180 ? "180° は 一直線！" : res === 90 ? "90° は 直角。" : res > 90 ? "90° より 大きい 角（どん角）。" : res === 0 ? "同じ 角を 重ねると 0°。" : "90° より 小さい 角（えい角）。"}
+      つくれる 角：15°・30°・45°・60°・75°・90°・105°・120°・135°・150°・180°。<b>${[15, 75, 105, 120, 135, 150].includes(res) ? "⭐ これは 三角定規 2まいだから 作れる 角！" : ""}</b></div></div>`;
+    $("#view").querySelectorAll("[data-set]").forEach((b) => b.onclick = () => { if (b.dataset.set === "A") A = +b.dataset.v; else B = +b.dataset.v; t2(); });
+    $("#view").querySelectorAll("[data-op]").forEach((b) => b.onclick = () => { op = b.dataset.op; t2(); });
+  }
+
+  /* ③ チャレンジ：図の ア は 何度？ */
+  const Q = [
+    { t: "45° の 角に 30° を くっつけた。ア は 何度？", draw: ["+", 45, 30], a: 75, ch: [75, 15, 65, 85], h: "くっつけたら 足し算。45＋30" },
+    { t: "60° の 角と 45° の 角を くっつけた。ア は 何度？", draw: ["+", 60, 45], a: 105, ch: [105, 15, 95, 115], h: "60＋45。90° より 大きく なる" },
+    { t: "45° の 角に 30° を 重ねた。のこりの ア は 何度？", draw: ["-", 45, 30], a: 15, ch: [15, 75, 25, 5], h: "重ねたら ひき算。45−30" },
+    { t: "90° と 45° を くっつけた。ア は 何度？", draw: ["+", 90, 45], a: 135, ch: [135, 45, 125, 145], h: "直角（90°）に 45° を 足す" },
+    { t: "90° と 60° を くっつけた。ア は 何度？", draw: ["+", 90, 60], a: 150, ch: [150, 30, 140, 160], h: "90＋60" },
+    { t: "一直線（180°）の 上に 45° の 角が ある。となりの ア は 何度？", draw: ["line", 45], a: 135, ch: [135, 45, 145, 125], h: "一直線は 180°。180−45" },
+    { t: "一直線（180°）の 上に 30° の 角が ある。となりの ア は 何度？", draw: ["line", 30], a: 150, ch: [150, 30, 160, 140], h: "180−30" },
+    { t: "60° の 角に 45° を 重ねた。のこりの ア は 何度？", draw: ["-", 60, 45], a: 15, ch: [15, 105, 25, 5], h: "60−45" }
+  ];
+  let qi = 0, score = 0, tried = false, order = shuffle(Q.map((_, i) => i));
+  function qsvg(d) {
+    const cx = d[0] === "line" || d[1] + (d[0] === "+" ? d[2] : 0) > 90 ? 250 : 120, cy = 200, r = 160;
+    let s = `<svg viewBox="0 0 500 220" role="img" aria-label="角度の 図">`;
+    if (d[0] === "line") {
+      s += `<line x1="40" y1="${cy}" x2="460" y2="${cy}" stroke="#334155" stroke-width="3"/>`;
+      const [x, y] = P(cx, cy, r, 180 - d[1]); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#334155" stroke-width="3"/>`;
+      s += arc(cx, cy, 44, 180 - d[1], 180, "#0ea5e9") + arc(cx, cy, 58, 0, 180 - d[1], "#f59e0b");
+      const [lx, ly] = P(cx, cy, 70, 180 - d[1] / 2), [ax, ay] = P(cx, cy, 90, (180 - d[1]) / 2);
+      s += `<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="15" font-weight="900">${d[1]}°</text><text x="${ax}" y="${ay + 6}" text-anchor="middle" font-size="20" font-weight="900" fill="#b45309">ア</text>`;
+    } else if (d[0] === "+") {
+      s += wedge(cx, cy, r, 0, d[1], "#bae6fd", d[1] + "°") + wedge(cx, cy, r * 0.9, d[1], d[1] + d[2], "#fbcfe8", d[2] + "°");
+      const [a, b] = P(cx, cy, 46, 0), [c, e] = P(cx, cy, 46, d[1] + d[2]), [ax, ay] = P(cx, cy, 30, (d[1] + d[2]) / 2);
+      s += `<path d="M${a} ${b} A46 46 0 0 0 ${c} ${e}" fill="none" stroke="#f59e0b" stroke-width="5"/><text x="${ax - 26}" y="${ay - 8}" font-size="18" font-weight="900" fill="#b45309">ア</text>`;
+    } else {
+      s += wedge(cx, cy, r, 0, d[1], "#bae6fd", "") + wedge(cx, cy, r * 0.9, 0, d[2], "#fbcfe8", d[2] + "°");
+      const [lx, ly] = P(cx, cy, r * 0.8, d[1] - 4); s += `<text x="${lx}" y="${ly}" font-size="14" font-weight="900" fill="#0369a1">青 ${d[1]}°</text>`;
+      const [a, b] = P(cx, cy, 80, d[2]), [c, e] = P(cx, cy, 80, d[1]), [ax, ay] = P(cx, cy, 104, (d[1] + d[2]) / 2);
+      s += `<path d="M${a} ${b} A80 80 0 0 0 ${c} ${e}" fill="none" stroke="#f59e0b" stroke-width="6"/><text x="${ax}" y="${ay + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#b45309">ア</text>`;
+    }
+    return s + `</svg>`;
+  }
+  function t3() {
+    if (qi >= order.length) {
+      $("#view").innerHTML = `<div class="card big">🎉 ${score} / ${order.length} 問 1回目で 正解！</div><div class="card tip">💡 考えるポイント：<b>くっつけたら 足す、重ねたら 引く、一直線なら 180 から 引く</b>。図に「何°と 何°」を 書きこむと まちがえない。</div><button type="button" class="btn" id="again">もう一度</button>`;
+      $("#again").onclick = () => { qi = 0; score = 0; order = shuffle(order); t3(); }; return;
+    }
+    const q = Q[order[qi]]; tried = false;
+    $("#view").innerHTML = `<div class="card"><div class="hint">${qi + 1} / ${order.length}</div>${q.t}${qsvg(q.draw)}<div class="choices">${shuffle(q.ch).map((c) => `<button type="button" data-v="${c}">${c}°</button>`).join("")}</div><div class="msg" id="m3"></div></div>`;
+    $("#view").querySelectorAll(".choices button").forEach((b) => b.onclick = () => {
+      if (+b.dataset.v === q.a) { b.classList.add("ok"); if (!tried) score++; $("#m3").className = "msg ok"; $("#m3").textContent = "⭕ " + q.a + "°！"; setTimeout(() => { qi++; t3(); }, 900); }
+      else { tried = true; b.classList.add("ng"); $("#m3").className = "msg ng"; $("#m3").textContent = "ヒント：" + q.h; }
+    });
+  }
+
+  const show = () => ({ t1, t2, t3 })[tab]();
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b)); show(); });
+  show();
+}
+</script>
+</body>
+</html>

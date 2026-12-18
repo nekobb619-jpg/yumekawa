@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>都道府県 すこしずつ マップ 🗾</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者：都道府県の 場所を 少しずつ 理解できる ラボ）。
+     マス目地図（js/figures-japan.js の PREF と 同じ ならび。1マス＝1県、北海道は 2マス）。
+     地方を 1つずつ：① 見る（おすと 名前）② 場所あて（名前 → マスを おす）③ 名前あて（光った マス → 4択）④ ヒントあて（とくちょう → 県）。
+     地方ごとに 場所あてを 1回で ぜんぶ → ⭐。進みは この たんまつの localStorage todofuken_v1 だけ（セーブ・GAS なし）。小牧（愛知）の ある 中部から。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --ok: #059669; --ng: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #ecfeff; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 12px 10px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; margin-bottom: 6px; }
+  .regs { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+  .regs button, .modes button, .btn { border: 2px solid transparent; border-radius: 12px; padding: 7px 10px; font: 900 12.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; min-height: 40px; }
+  .regs button[aria-pressed="true"] { border-color: #0f172a; }
+  .modes { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+  .modes button { background: #cffafe; color: #155e75; } .modes button[aria-pressed="true"] { background: #0891b2; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 10px 11px; margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.7; }
+  svg { width: 100%; height: auto; display: block; }
+  svg .t { cursor: pointer; }
+  .ask { font-size: 18px; font-weight: 900; text-align: center; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .choices button { border: 2px solid #a5f3fc; background: #fff; border-radius: 12px; padding: 10px; font: 900 16px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 44px; }
+  .choices button.ok { border-color: var(--ok); background: #ecfdf5; } .choices button.ng { border-color: var(--ng); background: #fff1f2; }
+  .msg { min-height: 1.6em; font-weight: 900; text-align: center; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .tip { background: #fef9c3; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; }
+  .hint { font-size: 12px; color: var(--sub); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗾 都道府県 すこしずつ マップ</h1>
+  <div class="lead">1マスが 1つの 都道府県。<b>地方を 1つずつ</b> おぼえよう。まずは 愛知の ある 中部地方から。</div>
+  <div class="regs" id="regs" role="group" aria-label="地方"></div>
+  <div class="modes" id="modes" role="group" aria-label="あそび方"></div>
+  <div class="card" id="mapc"></div>
+  <div class="card" id="panel"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  // [県名, 列, 行, 地方, よみ]（js/figures-japan.js と 同じ ならび）
+  const PREF = [
+    ["北海道", 12, 0, "北海道", "ほっかいどう"],
+    ["青森", 12, 1, "東北", "あおもり"], ["秋田", 12, 2, "東北", "あきた"], ["岩手", 13, 2, "東北", "いわて"], ["山形", 12, 3, "東北", "やまがた"], ["宮城", 13, 3, "東北", "みやぎ"], ["福島", 12, 4, "東北", "ふくしま"],
+    ["群馬", 11, 5, "関東", "ぐんま"], ["栃木", 12, 5, "関東", "とちぎ"], ["茨城", 13, 5, "関東", "いばらき"], ["埼玉", 11, 6, "関東", "さいたま"], ["東京", 12, 6, "関東", "とうきょう"], ["千葉", 13, 6, "関東", "ちば"], ["神奈川", 11, 7, "関東", "かながわ"],
+    ["福井", 8, 4, "中部", "ふくい"], ["石川", 9, 4, "中部", "いしかわ"], ["富山", 10, 4, "中部", "とやま"], ["新潟", 11, 4, "中部", "にいがた"], ["岐阜", 9, 5, "中部", "ぎふ"], ["長野", 10, 5, "中部", "ながの"], ["愛知", 9, 6, "中部", "あいち"], ["山梨", 10, 6, "中部", "やまなし"], ["静岡", 10, 7, "中部", "しずおか"],
+    ["兵庫", 6, 5, "近畿", "ひょうご"], ["京都", 7, 5, "近畿", "きょうと"], ["滋賀", 8, 5, "近畿", "しが"], ["大阪", 6, 6, "近畿", "おおさか"], ["奈良", 7, 6, "近畿", "なら"], ["三重", 8, 6, "近畿", "みえ"], ["和歌山", 7, 7, "近畿", "わかやま"],
+    ["島根", 4, 4, "中国", "しまね"], ["鳥取", 5, 4, "中国", "とっとり"], ["山口", 3, 5, "中国", "やまぐち"], ["広島", 4, 5, "中国", "ひろしま"], ["岡山", 5, 5, "中国", "おかやま"],
+    ["愛媛", 3, 6, "四国", "えひめ"], ["香川", 4, 6, "四国", "かがわ"], ["高知", 3, 7, "四国", "こうち"], ["徳島", 4, 7, "四国", "とくしま"],
+    ["長崎", 0, 5, "九州", "ながさき"], ["佐賀", 1, 5, "九州", "さが"], ["福岡", 2, 5, "九州", "ふくおか"], ["熊本", 1, 6, "九州", "くまもと"], ["大分", 2, 6, "九州", "おおいた"], ["鹿児島", 1, 7, "九州", "かごしま"], ["宮崎", 2, 7, "九州", "みやざき"], ["沖縄", 0, 8, "九州", "おきなわ"]
+  ];
+  const REG = ["中部", "近畿", "関東", "東北", "北海道", "中国", "四国", "九州"]; // 小牧から 近い じゅん
+  const COL = { "北海道": "#bae6fd", "東北": "#c7d2fe", "関東": "#fbcfe8", "中部": "#bbf7d0", "近畿": "#fde68a", "中国": "#fed7aa", "四国": "#ddd6fe", "九州": "#fecaca" };
+  const INK = { "北海道": "#0369a1", "東北": "#4338ca", "関東": "#be185d", "中部": "#15803d", "近畿": "#a16207", "中国": "#c2410c", "四国": "#6d28d9", "九州": "#b91c1c" };
+  // ヒントあて（よく 知られた とくちょう だけ。地図や 教科書で たしかめられる もの）
+  const HINT = {
+    "北海道": "日本で いちばん 広い。北の 大きな 島", "青森": "本州の いちばん 北。りんごが 多く とれる", "宮城": "東北で いちばん 人が 多い 仙台市が ある",
+    "新潟": "米づくりが さかん。日本海に 面して いる", "長野": "まわりを 8つの 県に かこまれた 山の 多い 県", "静岡": "お茶と 富士山（山梨と の さかい）", "愛知": "自動車づくりが さかん。小牧市が ある",
+    "山梨": "ぶどうや ももが 多く とれる。海が ない", "岐阜": "海が ない。愛知の 北どなり", "福井": "きょうりゅうの 化石が 多く 見つかって いる",
+    "千葉": "らっかせいが 多く とれる。東京の 東どなり", "東京": "日本の 首都", "栃木": "いちごが 多く とれる。海が ない",
+    "大阪": "近畿で いちばん 人が 多い。たこやきが 有名", "京都": "むかしの 都。古い お寺や 神社が 多い", "奈良": "大仏と しかで 有名。海が ない", "和歌山": "みかんや うめが 多く とれる", "三重": "伊勢神宮が ある。愛知の 西どなり", "滋賀": "日本で いちばん 大きい みずうみ（びわ湖）が ある", "兵庫": "日本海と 瀬戸内海の 両方に 面して いる",
+    "鳥取": "大きな 砂丘が ある", "広島": "かき（貝）が 多く とれる", "岡山": "ももや ぶどうが 有名", "香川": "日本で いちばん 面積が 小さい。うどんが 有名", "愛媛": "みかんが 多く とれる", "高知": "かつおが 有名。太平洋に 面して いる",
+    "福岡": "九州で いちばん 人が 多い", "鹿児島": "火山の 桜島が ある", "沖縄": "いちばん 南の あたたかい 島々", "長崎": "島が とても 多い", "山形": "さくらんぼが 多く とれる"
+  };
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let save = { star: {} }; try { save = JSON.parse(localStorage.getItem("todofuken_v1")) || save; } catch (e) {}
+  const store = () => { try { localStorage.setItem("todofuken_v1", JSON.stringify(save)); } catch (e) {} };
+  let reg = "中部", mode = "see", q = null, hit = {}, miss = 0, flash = null, tapped = null;
+  const inReg = (p) => reg === "全国" || p[3] === reg;
+  const S = 36;
+
+  function map() {
+    let s = `<svg viewBox="0 0 ${14 * S + 4} ${9 * S + 4}" role="img" aria-label="都道府県の マス目地図">`;
+    PREF.forEach((p) => {
+      const on = inReg(p), w = p[0] === "北海道" ? 2 * S - 4 : S - 4, x = p[1] * S + 2 - (p[0] === "北海道" ? S : 0) * 0, y = p[2] * S + 2;
+      const known = mode === "see" || hit[p[0]] || (mode !== "see" && tapped === p[0]);
+      let fill = on ? COL[p[3]] : "#f1f5f9", st = on ? INK[p[3]] : "#e2e8f0";
+      if (flash === p[0]) { fill = "#fde047"; st = "#ca8a04"; }
+      if (q && mode === "name" && q.p[0] === p[0]) { fill = "#fde047"; st = "#ca8a04"; }
+      s += `<g class="t" data-n="${p[0]}"><rect x="${x}" y="${y}" width="${w}" height="${S - 4}" rx="6" fill="${fill}" stroke="${st}" stroke-width="2"/>`;
+      if (on && (known || mode === "see")) s += `<text x="${x + w / 2}" y="${y + S / 2 + 2}" text-anchor="middle" font-size="${p[0].length >= 3 ? 10 : 12}" font-weight="900" fill="#0f172a">${p[0]}</text>`;
+      if (p[0] === "愛知" && on) s += `<text x="${x + w - 7}" y="${y + 11}" font-size="10">★</text>`;
+      s += `</g>`;
+    });
+    s += `<text x="4" y="${9 * S - 4}" font-size="11" fill="#64748b">★＝小牧（愛知）　マスの 大きさは 本当の 広さと ちがう</text></svg>`;
+    $("#mapc").innerHTML = s;
+    $("#mapc svg").addEventListener("click", (e) => { const g = e.target.closest("g[data-n]"); if (g) tap(g.dataset.n); });
+  }
+  function regs() {
+    const all = REG.every((r) => save.star[r]);
+    $("#regs").innerHTML = REG.map((r) => `<button type="button" data-r="${r}" aria-pressed="${reg === r}" style="background:${COL[r]};color:${INK[r]}">${save.star[r] ? "⭐" : ""}${r}</button>`).join("") + `<button type="button" data-r="全国" aria-pressed="${reg === "全国"}" style="background:#e2e8f0;color:#0f172a">${all ? "🏆" : ""}全国</button>`;
+    $("#regs").querySelectorAll("button").forEach((b) => b.onclick = () => { reg = b.dataset.r; start(); });
+    const M = [["see", "① 見る"], ["where", "② 場所あて"], ["name", "③ 名前あて"], ["hint", "④ ヒントあて"]];
+    $("#modes").innerHTML = M.map((m) => `<button type="button" data-m="${m[0]}" aria-pressed="${mode === m[0]}">${m[1]}</button>`).join("");
+    $("#modes").querySelectorAll("button").forEach((b) => b.onclick = () => { mode = b.dataset.m; start(); });
+  }
+  let pool = [];
+  function start() {
+    hit = {}; miss = 0; flash = null; tapped = null;
+    pool = shuffle(PREF.filter(inReg).filter((p) => mode !== "hint" || HINT[p[0]]));
+    q = null; regs(); next();
+  }
+  function next() {
+    flash = null; tapped = null;
+    if (mode === "see") { q = null; map(); panelSee(); return; }
+    const left = pool.filter((p) => !hit[p[0]]);
+    if (!left.length) { done(); map(); return; }
+    q = { p: left[0], tried: false }; map(); panelQ();
+  }
+  function panelSee(sel) {
+    const ps = PREF.filter(inReg), n = ps.length;
+    $("#panel").innerHTML = `<div style="font-weight:900;color:${INK[reg] || "#0f172a"}">${reg}${reg === "全国" ? "（47）" : "地方（" + n + "）"}</div>
+      ${sel ? `<div class="ask">${sel[0]}<span class="hint">（${sel[4]}）</span></div>${HINT[sel[0]] ? `<div class="tip">${HINT[sel[0]]}</div>` : ""}` : `<div class="hint">マスを おすと 読み方と とくちょう。</div>`}
+      <div class="hint" style="margin-top:6px">${ps.map((p) => p[0]).join("・")}</div>
+      <div class="tip" style="margin-top:6px">おぼえたら ②場所あて へ。1回で ぜんぶ 当てると ⭐。</div>`;
+  }
+  function panelQ() {
+    const p = q.p, left = pool.filter((x) => !hit[x[0]]).length;
+    if (mode === "where") $("#panel").innerHTML = `<div class="hint">のこり ${left}</div><div class="ask">「${p[0]}」<span class="hint">（${p[4]}）</span>は どこ？</div><div class="hint" style="text-align:center">地図の マスを おそう</div><div class="msg" id="m"></div>`;
+    else if (mode === "hint") $("#panel").innerHTML = `<div class="hint">のこり ${left}</div><div class="tip" style="font-size:15px">💡 ${HINT[p[0]]}</div><div class="ask" style="margin-top:6px">どの 県？ 地図の マスを おそう</div><div class="msg" id="m"></div>`;
+    else {
+      const same = PREF.filter((x) => x[0] !== p[0] && (x[3] === p[3] || reg === "全国"));
+      const ch = shuffle([p].concat(shuffle(same).slice(0, 3)));
+      $("#panel").innerHTML = `<div class="hint">のこり ${left}</div><div class="ask">黄色い マスは どこ？</div><div class="choices">${ch.map((x) => `<button type="button" data-n="${x[0]}">${x[0]}</button>`).join("")}</div><div class="msg" id="m"></div>`;
+      $("#panel").querySelectorAll(".choices button").forEach((b) => b.onclick = () => answer(b.dataset.n, b));
+    }
+  }
+  function tap(n) {
+    const p = PREF.find((x) => x[0] === n);
+    if (mode === "see") { if (inReg(p)) { flash = n; map(); panelSee(p); } return; }
+    if (mode === "where" || mode === "hint") answer(n);
+  }
+  function answer(n, btn) {
+    if (!q) return; const p = q.p, m = $("#m");
+    if (n === p[0]) {
+      hit[n] = 1; if (btn) btn.classList.add("ok"); m.className = "msg ok"; m.textContent = "⭕ " + n + "！"; flash = n; map();
+      setTimeout(next, 700);
+    } else {
+      miss++; q.tried = true; if (btn) btn.classList.add("ng");
+      const x = PREF.find((y) => y[0] === n), dx = p[1] - x[1], dy = p[2] - x[2];
+      const dir = (dy < 0 ? "北" : dy > 0 ? "南" : "") + (dx > 0 ? "東" : dx < 0 ? "西" : "");
+      m.className = "msg ng"; m.textContent = mode === "name" ? "ちがうよ。そこは " + n + "。" : `そこは ${n}。「${p[0]}」は もっと ${dir || "近く"}だよ`;
+      tapped = n; map(); setTimeout(() => { tapped = null; map(); }, 900);
+    }
+  }
+  function done() {
+    let msg = `🎉 ${reg} ${mode === "where" ? "場所あて" : mode === "name" ? "名前あて" : "ヒントあて"} クリア！ まちがい ${miss}回`;
+    if (mode === "where" && miss === 0 && reg !== "全国") { save.star[reg] = 1; store(); msg += "　⭐ ゲット！"; }
+    const nx = REG.find((r) => !save.star[r]);
+    $("#panel").innerHTML = `<div class="ask">${msg}</div><div class="tip" style="margin-top:6px">${miss ? "まちがえた 県は ①見る で もう一度 たしかめよう。" : ""}${nx ? "つぎは <b>" + nx + "地方</b>。" : "8つの 地方 ぜんぶ ⭐！ 全国モードで ちょうせん。"} となりの 地方と つなげて 見ると、日本の 形が わかって くるよ。</div><button type="button" class="btn" id="ag" style="margin-top:8px;background:#cffafe;color:#155e75">もう一度</button>`;
+    regs(); $("#ag").onclick = start;
+  }
+  start();
+}
+</script>
+</body>
+</html>

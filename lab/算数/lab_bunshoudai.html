@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文章題 読みとり＆つくる ラボ ✏️</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者：文章題を 作る ラボ・文章題を 読み取る ラボ）。
+     ① 読みとる：文を 1つずつ おして「聞かれて いる こと／使う 数／いらない 数」に 分ける → 式を えらぶ → 答え（えらぶだけ）。
+     ② つくる：場面を えらぶ → 答えを 先に 決める → 数が きまる → 問題文が できる → 式と たしかめ（自学 No.61・62 の「答えから 作る」）。
+     ③ ちょうせん：つくった 問題を おうちの 人に 出す（読み上げ文 と 答えの カード）。セーブ・GAS なし。問題は オリジナル。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --ok: #059669; --ng: #e11d48; --q: #7c3aed; --use: #0284c7; --no: #9ca3af; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #fefce8; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; margin-bottom: 8px; }
+  .tabs { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .tabs button, .btn { border: none; border-radius: 12px; padding: 9px 12px; font: 900 13px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #fef3c7; color: #78350f; min-height: 40px; }
+  .tabs button[aria-pressed="true"] { background: #d97706; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.8; }
+  .sent { display: block; width: 100%; text-align: left; border: 2px solid #e5e7eb; background: #fff; border-radius: 12px; padding: 8px 10px; margin: 6px 0; font: 700 14.5px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; line-height: 1.6; }
+  .sent[data-c="q"] { border-color: var(--q); background: #f5f3ff; } .sent[data-c="use"] { border-color: var(--use); background: #f0f9ff; } .sent[data-c="no"] { border-color: var(--no); background: #f3f4f6; color: #6b7280; text-decoration: line-through; }
+  .sent .tg { float: right; font-size: 11.5px; font-weight: 900; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .legend span { border-radius: 999px; padding: 1px 8px; border: 2px solid; }
+  .choices { display: grid; gap: 8px; margin-top: 8px; }
+  .choices button { border: 2px solid #fde68a; background: #fff; border-radius: 12px; padding: 10px; font: 900 15px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 44px; text-align: left; }
+  .choices button.ok { border-color: var(--ok); background: #ecfdf5; } .choices button.ng { border-color: var(--ng); background: #fff1f2; }
+  .msg { min-height: 1.6em; font-weight: 900; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .hint { font-size: 12.5px; color: var(--sub); } .tip { background: #fef9c3; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; margin-top: 6px; }
+  .step { font-size: 12px; font-weight: 900; color: #b45309; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt { border: 2px solid #fde68a; background: #fff; border-radius: 12px; padding: 10px; font: 900 14px 'Zen Maru Gothic', sans-serif; cursor: pointer; color: var(--ink); min-height: 44px; }
+  .opt[aria-pressed="true"] { border-color: #d97706; background: #fffbeb; }
+  .prob { background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 14px; padding: 12px; font-size: 16px; line-height: 1.9; }
+  input[type=range] { width: 100%; height: 32px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✏️ 文章題 読みとり＆つくる ラボ</h1>
+  <div class="lead">文章題は「聞かれて いる こと」と「使う 数」を 見つければ とける。つくる ときは <b>答えを 先に 決める</b> と うまく いく。</div>
+  <div class="tabs" role="group" aria-label="モード">
+    <button type="button" data-tab="read" aria-pressed="true">① 読みとる</button>
+    <button type="button" data-tab="make" aria-pressed="false">② つくる</button>
+  </div>
+  <div id="view"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let tab = "read";
+
+  /* ① 読みとる：s＝文と 正しい 分け方（q 聞かれて いる／use 使う 数／no いらない／ctx 場面だけ） */
+  const RQ = [
+    { s: [["ゆいさんは 1こ 120円の パンを 3こ 買いました。", "use"], ["お店には パンが 40こ ならんで いました。", "no"], ["代金は 全部で 何円ですか。", "q"]], f: ["120×3", "120×40", "120＋3", "40−3"], a: 360, why: "1こ分（120円）×いくつ分（3こ）。ならんで いた 40こは 買った 数では ない。" },
+    { s: [["色紙が 96まい あります。", "use"], ["1人に 8まいずつ くばります。", "use"], ["クラスは 30人です。", "no"], ["何人に くばれますか。", "q"]], f: ["96÷8", "96÷30", "30×8", "96−8"], a: 12, why: "全部（96まい）÷ 1人分（8まい）＝ 人数。30人は 聞かれて いる ことに 使わない。" },
+    { s: [["校庭に 4年生が 58人、5年生が 64人 います。", "use"], ["3年生は 体育館に います。", "no"], ["校庭には 全部で 何人 いますか。", "q"]], f: ["58＋64", "64−58", "58×64", "64÷58"], a: 122, why: "「校庭に 全部で」→ 校庭に いる 人を あわせる。3年生は 体育館なので 入れない。" },
+    { s: [["赤い テープは 24cm です。", "use"], ["青い テープは 赤い テープの 3倍の 長さです。", "use"], ["黄色い テープは 10cm です。", "no"], ["青い テープは 何cm ですか。", "q"]], f: ["24×3", "24÷3", "24＋3", "10×3"], a: 72, why: "「赤の 3倍」→ もと（赤 24cm）× 3。黄色は 使わない。" },
+    { s: [["1000円 持って 買い物に 行きました。", "use"], ["1さつ 280円の ノートを 2さつ 買いました。", "use"], ["おつりは 何円ですか。", "q"]], f: ["1000−280×2", "1000−280", "(1000−280)×2", "280×2"], a: 440, why: "代金（280×2）を 先に 出して 1000円から 引く。1つの 式に すると 1000−280×2。" },
+    { s: [["りんごが 5こ 入った ふくろが 6ふくろ あります。", "use"], ["みかんは 12こ あります。", "no"], ["りんごは 全部で 何こ ですか。", "q"]], f: ["5×6", "5×6＋12", "5＋6", "12÷6"], a: 30, why: "聞かれて いるのは りんご だけ。1ふくろ分（5こ）× ふくろの 数（6）。" },
+    { s: [["ひもが 2m（200cm）あります。", "use"], ["35cm ずつ 切って 使います。", "use"], ["35cm の ひもは 何本 できて、何cm あまりますか。", "q"]], f: ["200÷35", "200−35", "35×200", "200÷2"], a: "5本 できて 25cm あまる", why: "200÷35＝5 あまり 25。たしかめ：35×5＋25＝200。" }
+  ];
+  const TAG = { q: ["聞かれて いる", "var(--q)"], use: ["使う 数", "var(--use)"], no: ["いらない", "var(--no)"] };
+  let ri = 0, st = 0, mark = [], ord = shuffle(RQ.map((_, i) => i)), okFirst = 0, slip = false;
+  function read() {
+    if (ri >= ord.length) { $("#view").innerHTML = `<div class="card" style="text-align:center;font-size:18px">🎉 ${ord.length}問 ぜんぶ できた！（しるしを 1回で ぜんぶ 合わせた 問題 ${okFirst}）</div><div class="card tip">💡 考えるポイント：①さいごの 文（聞かれて いる こと）を 先に 見る ② それに 使う 数だけ に しるし ③ 場所や 種類が ちがう 数は いらない。</div><button class="btn" id="ag">もう一度</button>`; $("#ag").onclick = () => { ri = 0; okFirst = 0; ord = shuffle(ord); st = 0; read(); }; return; }
+    const q = RQ[ord[ri]];
+    if (st === 0) {
+      if (!mark.length) { mark = q.s.map(() => ""); slip = false; }
+      $("#view").innerHTML = `<div class="card"><div class="step">${ri + 1} / ${ord.length}　ステップ1：文を おして 分けよう</div>
+        <div class="legend"><span style="border-color:var(--q);color:var(--q)">聞かれて いる</span><span style="border-color:var(--use);color:var(--use)">使う 数</span><span style="border-color:var(--no);color:var(--no)">いらない</span></div>
+        ${q.s.map((x, i) => `<button type="button" class="sent" data-i="${i}" data-c="${mark[i]}">${x[0]}<span class="tg" style="color:${mark[i] ? TAG[mark[i]][1] : "#d1d5db"}">${mark[i] ? TAG[mark[i]][0] : "おして えらぶ"}</span></button>`).join("")}
+        <div class="hint">おすたびに 聞かれて いる → 使う 数 → いらない → もどる。</div>
+        <button type="button" class="btn" id="chk" style="margin-top:6px">これで いい？</button><div class="msg" id="m1"></div></div>`;
+      $("#view").querySelectorAll(".sent").forEach((b) => b.onclick = () => { const i = +b.dataset.i, cyc = ["", "q", "use", "no"]; mark[i] = cyc[(cyc.indexOf(mark[i]) + 1) % 4]; read(); });
+      $("#chk").onclick = () => {
+        const bad = q.s.map((x, i) => mark[i] === x[1] ? -1 : i).filter((i) => i >= 0);
+        if (!bad.length) { if (!slip) okFirst++; st = 1; read(); return; }
+        slip = true; const b = q.s[bad[0]];
+        $("#m1").className = "msg ng"; $("#m1").textContent = b[1] === "q" ? "「〜ですか」で おわる 文は？" : b[1] === "no" ? "「" + b[0].slice(0, 10) + "…」は 聞かれて いる ことに 使うかな？" : "「" + b[0].slice(0, 10) + "…」の 数は 使うよ。";
+      };
+    } else if (st === 1) {
+      $("#view").innerHTML = `<div class="card"><div class="step">ステップ2：式を えらぼう</div>${q.s.map((x) => `<div style="color:${x[1] === "no" ? "#9ca3af" : "inherit"};${x[1] === "no" ? "text-decoration:line-through" : ""}">${x[0]}</div>`).join("")}
+        <div class="choices">${shuffle(q.f).map((f) => `<button type="button" data-f="${f}">${f}</button>`).join("")}</div><div class="msg" id="m2"></div></div>`;
+      $("#view").querySelectorAll(".choices button").forEach((b) => b.onclick = () => {
+        if (b.dataset.f === q.f[0]) { b.classList.add("ok"); $("#m2").className = "msg ok"; $("#m2").textContent = "⭕ " + q.f[0] + " ＝ " + q.a; setTimeout(() => { st = 2; read(); }, 900); }
+        else { b.classList.add("ng"); $("#m2").className = "msg ng"; $("#m2").textContent = "その 式は「いらない 数」か、×÷ が ぎゃく かも。"; }
+      });
+    } else {
+      $("#view").innerHTML = `<div class="card"><div class="step">ステップ3：答えと わけ</div><div style="font-size:18px">答え：${typeof q.a === "number" ? q.a : q.a}</div><div class="tip">💡 ${q.why}</div><button type="button" class="btn" id="nx" style="margin-top:8px">つぎの 問題へ</button></div>`;
+      $("#nx").onclick = () => { ri++; st = 0; mark = []; read(); };
+    }
+  }
+
+  /* ② つくる：場面 → 答えを 先に → 数 → 問題文 → 式・たしかめ */
+  const SC = [
+    { id: "buy", n: "🛒 お買い物（×）", unit: "円", item: ["パン", "ノート", "シール"], each: [80, 120, 150, 250], cnt: [2, 3, 4, 5, 6],
+      build: (o) => ({ text: `1${o.ct} ${o.each}円の ${o.item}を ${o.cnt}${o.ct} 買いました。代金は 何円ですか。`, f: `${o.each}×${o.cnt}`, ans: o.each * o.cnt, chk: `${o.each * o.cnt}÷${o.cnt}＝${o.each}（1こ分に もどる）` }) },
+    { id: "share", n: "🍬 同じ 数ずつ 分ける（÷）", unit: "こ", item: ["あめ", "色紙", "クッキー"], ans: [4, 5, 6, 8, 12], cnt: [3, 4, 6, 7, 8],
+      build: (o) => ({ text: `${o.item}が ${o.ans * o.cnt}こ あります。${o.cnt}人で 同じ 数ずつ 分けると、1人 何こに なりますか。`, f: `${o.ans * o.cnt}÷${o.cnt}`, ans: o.ans, chk: `${o.ans}×${o.cnt}＝${o.ans * o.cnt}（全部に もどる）` }) },
+    { id: "bai", n: "📏 何倍（もと×倍）", unit: "cm", item: ["テープ", "ひも", "リボン"], ans: [2, 3, 4, 5], cnt: [12, 15, 20, 24],
+      build: (o) => ({ text: `赤い ${o.item}は ${o.cnt}cm です。青い ${o.item}は ${o.cnt * o.ans}cm です。青は 赤の 何倍ですか。`, f: `${o.cnt * o.ans}÷${o.cnt}`, ans: o.ans, unit: "倍", chk: `${o.cnt}×${o.ans}＝${o.cnt * o.ans}（もと×倍 ＝ 青）` }) },
+    { id: "back", n: "🔁 ぎゃくから（No.61 の 形）", unit: "円", item: ["アイス", "ジュース", "えんぴつ"], ans: [60, 80, 88, 90, 120], cnt: [3, 4, 5, 6],
+      build: (o) => { const dis = 20 + (o.ans % 7) * 2, pay = o.ans * o.cnt - dis; return { text: `${o.item}を ${o.cnt}こ 買いました。代金から ${dis}円 安く して もらい、全部で ${pay}円 はらいました。${o.item} 1こは 何円ですか。`, f: `(${pay}＋${dis})÷${o.cnt}`, ans: o.ans, chk: `${o.ans}×${o.cnt}−${dis}＝${pay}（はらった お金に もどる）` }; } }
+  ];
+  let mk = { sc: null, ans: null, item: null, cnt: null, each: null, step: 0 };
+  function make() {
+    const sc = SC.find((x) => x.id === mk.sc);
+    let h = `<div class="card"><div class="step">ステップ1：場面を えらぶ</div><div class="grid2">${SC.map((x) => `<button type="button" class="opt" data-sc="${x.id}" aria-pressed="${mk.sc === x.id}">${x.n}</button>`).join("")}</div></div>`;
+    if (sc) {
+      const ansList = sc.id === "buy" ? null : sc.ans;
+      h += `<div class="card"><div class="step">ステップ2：${sc.id === "buy" ? "1こ分の ねだん" : "答え"}を 先に 決める</div><div class="hint">${sc.id === "buy" ? "答えは あとで 計算できる。" : "答えから 作ると、わりきれる 問題に なる（あまりが 出ない）。"}</div>
+        <div class="grid2">${(sc.id === "buy" ? sc.each : ansList).map((v) => `<button type="button" class="opt" data-ans="${v}" aria-pressed="${mk.ans === v}">${v}${sc.id === "bai" ? "倍" : sc.id === "share" ? "こ" : "円"}</button>`).join("")}</div>
+        <div class="step" style="margin-top:8px">ステップ3：もの と 数を えらぶ</div>
+        <div class="grid2">${sc.item.map((v) => `<button type="button" class="opt" data-item="${v}" aria-pressed="${mk.item === v}">${v}</button>`).join("")}</div>
+        <div class="grid2" style="margin-top:6px">${sc.cnt.map((v) => `<button type="button" class="opt" data-cnt="${v}" aria-pressed="${mk.cnt === v}">${sc.id === "bai" ? "赤 " + v + "cm" : v + (sc.id === "share" ? "人" : sc.id === "buy" ? (({ "パン": "こ", "ノート": "さつ", "シール": "まい" })[mk.item] || "こ") : "こ")}</button>`).join("")}</div></div>`;
+      if (mk.ans != null && mk.item && mk.cnt) {
+        const o = sc.id === "buy" ? { each: mk.ans, item: mk.item, cnt: mk.cnt, ct: ({ "パン": "こ", "ノート": "さつ", "シール": "まい" })[mk.item] || "こ" } : { ans: mk.ans, item: mk.item, cnt: mk.cnt };
+        const p = sc.build(o), unit = p.unit || sc.unit;
+        h += `<div class="card"><div class="step">できた 問題</div><div class="prob">${p.text}</div>
+          <details style="margin-top:8px"><summary class="btn" style="display:inline-block">🔒 答えと たしかめ を 見る（つくった 人 用）</summary>
+          <div style="margin-top:6px">式：<b>${p.f}</b> ＝ <b>${p.ans}${unit}</b></div><div class="tip">✅ たしかめ算：${p.chk}</div></details>
+          <div class="tip">🗣 おうちの 人に 読んで あげて、といて もらおう！ つぎは 数や ものを かえて、もう1問。<br>📓 自学ノートに 書く ときは「答え → 途中の 数 → 問題文」の じゅんで 書くと プロの 作り方。</div></div>`;
+      }
+    }
+    $("#view").innerHTML = h;
+    $("#view").querySelectorAll("[data-sc]").forEach((b) => b.onclick = () => { mk = { sc: b.dataset.sc, ans: null, item: null, cnt: null }; make(); });
+    $("#view").querySelectorAll("[data-ans]").forEach((b) => b.onclick = () => { mk.ans = +b.dataset.ans; make(); });
+    $("#view").querySelectorAll("[data-item]").forEach((b) => b.onclick = () => { mk.item = b.dataset.item; make(); });
+    $("#view").querySelectorAll("[data-cnt]").forEach((b) => b.onclick = () => { mk.cnt = +b.dataset.cnt; make(); });
+  }
+
+  const F = { read, make };
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b)); F[tab](); });
+  F[tab]();
+}
+</script>
+</body>
+</html>
