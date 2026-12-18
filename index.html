@@ -3447,7 +3447,7 @@ window.SAVE_EXT_SUFFIX = "__ext";
 window.SAVE_EXT_FIELDS = ["kotoba", "kotobaStar", "speedRev", "answerDaily", "answerLogs", "aiGeneratedQuizzes", "fastMasteredQids", "detectiveSeenIds", "clearedQuestionQids", "yokattaLog", "whyLog",
   // ★2026-12-03 りおの 本体行が 50,000字に とどき SAVE が 失敗（11/30 朝から 止まって いた）→ 本体行を 軽く する ため ext行へ。
   //   ほかの 子の 行を 読む 機能（sozo・シール・サバイバル・ほごしゃレポート）が 使わない もの だけ。移した 直後は ext行に まだ 無いので、本体行の 値が そのまま 使われる（loadExtSaveData は ext に ある ときだけ 上書き）。
-  "islandBuildLog", "stageQuestionCounts", "thinkBonusLog", "battleHistory", "lastContentRefreshLoopCount", "knowledgeCards", "masterCheck", "reviewDates", "ashiato"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
+  "islandBuildLog", "stageQuestionCounts", "thinkBonusLog", "battleHistory", "lastContentRefreshLoopCount", "knowledgeCards", "masterCheck", "reviewDates", "ashiato", "read300"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
 window.SAVE_SAFE_LIMIT = 42000; // 1セル50,000文字制限に対して余白を持たせた、1行あたりの上限
 window.saveExtLoadedFor = null;
 // ★2026-09-23追加：「削っても実害が小さい＝履歴・分析用・再生成可能なデータ」だけを優先度順に、
@@ -6886,6 +6886,7 @@ window.exitToMainMenu = function() {
     earnedQ = window.qDayGrant(earnedQ, !isCleared && !window.currentActiveStageIsReview && !window.currentActiveStageIsMaster); // ★2026-11-07 1日の Q の 目安
 
     window.saveData.q += earnedQ; window.saveData.clearedStages[targetStageId] = true;
+    if (window.read300Stage) { try { window.read300Stage(targetStageId); } catch (e) {} } // ★2026-12-18 📚300作品（読む ステージ）
     // ★2026-10-04追加：🎀シール帳の ふくろ（ステージを 最後まで やった 日に 1つ。種類ごとに 1日 1つ＝周回で ふえない）
     if (window.grantStickerPack && !window.currentActiveStageIsReview) { try { window.grantStickerPack("stage"); } catch (e) {} }
     // ★2026-11-04追加（保護者：復習の 反復が 大事）ふくしゅう（1日 いじょう あけた クリアずみ ステージ）を 最後まで やったら「ふくしゅう」の ふくろ（1日 1つ）
@@ -7153,6 +7154,7 @@ window.initQAMode();
 <script src="./js/shikiwake.js"></script>
 <script src="./js/ai-check.js"></script>
 <script src="./js/ashiato.js"></script>
+<script src="./js/read300.js"></script>
 <script src="./js/redo.js"></script>
 <script src="./js/think-bonus.js"></script>
 <script src="./js/papa-mission.js"></script>

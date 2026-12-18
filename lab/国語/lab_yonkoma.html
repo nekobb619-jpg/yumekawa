@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4コマ ことば探偵 🎭</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者「採用」：動画「語彙力は 文脈で 意味を とらえる 力。ステップ1＝4コマ漫画」）。
+     オリジナルの 4コマ（ニコ・クロぽん・モナ）に ことばを 1つ。読んで ①「ここでは どんな 意味？」②「ヒントは どの コマ？」を えらぶ。
+     1日 1話（日付で きまる）＋ これまでの 話を 読みなおせる。読んだ 話は localStorage yk_read300_q に 入れ、
+     ゆめかわ本体（js/read300.js）が 開いた ときに「📚 300作品」に 数える。セーブ・GAS なし。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --ok: #059669; --ng: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #fff1f2; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; margin-bottom: 8px; }
+  .koma { background: #fff; border: 3px solid #334155; border-radius: 6px; margin: 0 0 8px; padding: 10px; min-height: 96px; display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; position: relative; }
+  .koma .no { position: absolute; top: 4px; right: 8px; font-size: 11px; font-weight: 900; color: #94a3b8; }
+  .who { font-size: 38px; text-align: center; line-height: 1; } .who small { display: block; font-size: 10px; font-weight: 900; color: var(--sub); margin-top: 2px; }
+  .bub { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 7px 10px; font-size: 14.5px; font-weight: 700; line-height: 1.6; }
+  .nar { grid-column: 1 / -1; font-size: 13px; color: #475569; font-weight: 700; }
+  .scene { font-size: 22px; }
+  mark { background: #fde68a; padding: 0 2px; border-radius: 3px; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.7; }
+  .choices { display: grid; gap: 8px; margin-top: 8px; }
+  .choices button { border: 2px solid #fecdd3; background: #fff; border-radius: 12px; padding: 10px; font: 900 14.5px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 44px; text-align: left; }
+  .choices.k4 { grid-template-columns: repeat(4, 1fr); } .choices.k4 button { text-align: center; }
+  .choices button.ok { border-color: var(--ok); background: #ecfdf5; } .choices button.ng { border-color: var(--ng); background: #fff1f2; }
+  .msg { min-height: 1.6em; font-weight: 900; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .tip { background: #fef9c3; border-radius: 12px; padding: 8px 10px; font-size: 13px; margin-top: 6px; }
+  .btn { border: none; border-radius: 12px; padding: 9px 12px; font: 900 13px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #ffe4e6; color: #9f1239; min-height: 40px; }
+  .list { display: flex; gap: 6px; flex-wrap: wrap; }
+  .list button { border: 2px solid #fecdd3; background: #fff; border-radius: 999px; padding: 5px 10px; font: 900 12.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; color: var(--ink); min-height: 36px; }
+  .list button.done { background: #ecfdf5; border-color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎭 4コマ ことば探偵</h1>
+  <div class="lead">知らない ことばが あっても だいじょうぶ。<b>絵と 前後の ながれ</b>から 意味を すいりしよう。</div>
+  <div id="view"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const W = { n: ["🦄", "ニコ"], k: ["🐱", "クロぽん"], m: ["🐰", "モナ"], c: ["🦔", "チク"], x: ["", ""] };
+  // k: [だれ, セリフ（★…★ が ことば）, 場面の えもじ・ト書き]
+  const EP = [
+    { w: "うってつけ", k: [["n", "あしたの 劇、木の 役が まだ きまって いないんだ。", "🎭"], ["k", "ぼく、じっと 立って いるのは とくいだよ。"], ["n", "ずっと 動かないで いられるの？", "（クロぽんは 毎日 おひるねで れんしゅう ずみ）"], ["n", "それなら 木の 役に ★うってつけ★だね！"]],
+      ch: ["ぴったり 合って いる", "まったく むいて いない", "少し こまって いる"], clue: 3, why: "「動かないのが とくい」→「木の 役に…」。ぴったり 合って いる ことを「うってつけ」と いう。" },
+    { w: "ためらう", k: [["m", "プールの 高い 台まで のぼったよ。", "🏊"], ["m", "とびこむの、こわいな……。", "（足が 前に 出ない）"], ["n", "むりしなくて いいよ。"], ["x", "", "モナは 何度も 下を 見て ★ためらって★ いたが、さいごは はしごで おりた。"]],
+      ch: ["やろうか どうか まよって、すぐに できない", "大よろこびで すぐに やる", "ねむくて 動けない"], clue: 2, why: "「こわいな」「足が 前に 出ない」が ヒント。まよって すぐ 動けない ことを「ためらう」と いう。" },
+    { w: "たちまち", k: [["n", "ケーキを やいたよ。みんな どうぞ！", "🍰"], ["k", "いただきまーす！"], ["m", "", "（ぱくぱく ぱくぱく）"], ["n", "……★たちまち★ なくなっちゃった！"]],
+      ch: ["あっと いう 間に", "ゆっくり 時間を かけて", "ひとつも 食べない まま"], clue: 3, why: "みんなが いっせいに ぱくぱく → すぐ なくなった。とても 早い ことを「たちまち」と いう。" },
+    { w: "あっけない", k: [["k", "ニコ、オセロで 勝負だ！", "⚫⚪"], ["n", "", "（ニコが ぱたぱたと 白に かえて いく）"], ["k", "えっ、もう おわり？ 3分も かかって いないよ。"], ["k", "★あっけない★ 勝負だったなあ……。"]],
+      ch: ["思ったより かんたんに おわって もの足りない", "とても 長くて つかれた", "引き分けで おわった"], clue: 3, why: "「もう おわり？ 3分も かかって いない」→ 思ったより すぐ おわった。それが「あっけない」。" },
+    { w: "しぶしぶ", k: [["n", "クロぽん、へやの そうじを して。", "🧹"], ["k", "えー、いま ゲームが いい ところなのに。"], ["n", "おやつは そうじの あとね。"], ["x", "", "クロぽんは しっぽを 下げて ★しぶしぶ★ ほうきを 持った。"]],
+      ch: ["本当は いやだけど しかたなく", "大はりきりで", "こっそり かくれて"], clue: 2, why: "「えー」「いい ところなのに」「しっぽを 下げて」。いやだけど しかたなく する ようすが「しぶしぶ」。" },
+    { w: "おずおず", k: [["x", "", "新しい なかま、ハリネズミの チクが 来た。🏫"], ["c", "……。", "（入口で 立ち止まって いる）"], ["n", "いっしょに あそぼう！"], ["c", "★おずおず★と 手を あげて「……いいの？」"]],
+      ch: ["自信が なく、こわごわ", "元気いっぱいに", "おこって らんぼうに"], clue: 2, why: "新しい 場所で 入口で 立ち止まる・「……いいの？」と 小さな 声。こわごわ する ようすが「おずおず」。" },
+    { w: "はかどる", k: [["k", "宿題、ぜんぜん すすまない……。", "📺（テレビが ついて いる）"], ["n", "", "（ニコが テレビを けす）"], ["k", "", "（しずかな へやで 鉛筆が すらすら）✏️"], ["k", "テレビを けしたら、宿題が ★はかどる★ はかどる！"]],
+      ch: ["どんどん すすむ", "ぜんぜん すすまない", "わすれて しまう"], clue: 3, why: "1コマめは「すすまない」、3コマめは「すらすら」。反対に なった ので「どんどん すすむ」。" },
+    { w: "気が気でない", k: [["m", "たまごが もうすぐ かえりそう！", "🥚"], ["m", "", "（何度も 何度も のぞきに 行く）"], ["n", "ごはんだよー。", "モナ「でも、たまごが……」"], ["x", "", "ごはんの あいだも モナは ★気が気でない★ ようすだった。"]],
+      ch: ["しんぱいで おちつかない", "安心して のんびり して いる", "気持ちが すっきり 晴れて いる"], clue: 2, why: "何度も のぞく・ごはんの ときも たまごが 気に なる。おちつかない ようすが「気が気でない」。" },
+    { w: "目を丸くする", k: [["n", "手品を 見せるよ。この ハンカチを……", "🎩"], ["n", "", "（ハンカチから はとが とび出す）🕊️"], ["k", "！！"], ["k", "クロぽんは ★目を丸くして★「どうやったの？」"]],
+      ch: ["とても おどろく", "ねむく なる", "なみだが 出る"], clue: 2, why: "ハンカチから はと → 「！！」「どうやったの？」。びっくりして 目が 大きく なる ようすが「目を丸くする」。" },
+    { w: "口をそろえる", k: [["n", "冬休み、雪あそびと 水族館、どっちに 行きたい？", "⛄🐟"], ["x", "", "（クロぽんと モナは 顔を 見あわせた）"], ["k", "水族館！", "モナ「水族館！」"], ["n", "2人とも ★口をそろえて★ 水族館だって。"]],
+      ch: ["みんなが 同じ ことを 言う", "だまって しまう", "けんかを する"], clue: 3, why: "2人が 同じ 答え「水族館！」。みんなが 同じ ことを 言う のが「口を そろえる」。" },
+    { w: "手もちぶさた", k: [["k", "雨で 外で あそべないや。", "☔"], ["k", "ゲームは じゅうでん中……。", "🔋"], ["k", "本も ぜんぶ 読んで しまった。", "📚"], ["k", "何も する ことが なくて ★手もちぶさた★だなあ。"]],
+      ch: ["する ことが なくて たいくつ", "いそがしくて 手が 足りない", "手が つめたい"], clue: 4, why: "あそべない・ゲームも 本も だめ →「何も する ことが なくて」。たいくつな ようすが「手もちぶさた」。" },
+    { w: "ぬか喜び", k: [["m", "テスト、100点 かも！", "📝"], ["x", "", "（テストが 返って きた）"], ["m", "あれ？ 名前の らんが 空っぽ……。", "😱"], ["m", "名前を 書きわすれて やり直し。★ぬか喜び★だった……。"]],
+      ch: ["よろこんだ あとで だめに なり、がっかり する こと", "ずっと よろこんで いられる こと", "何も 感じない こと"], clue: 3, why: "「100点かも！」と よろこんだ のに 名前が なくて やり直し。よろこびが むだに なる のが「ぬか喜び」。（見直しは 名前から！）" }
+  ];
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const dayNo = Math.floor(new Date(today()).getTime() / 86400000);
+  let done = {}; try { done = JSON.parse(localStorage.getItem("yonkoma_v1")) || {}; } catch (e) {}
+  const store = () => { try { localStorage.setItem("yonkoma_v1", JSON.stringify(done)); } catch (e) {} };
+  function pushRead(id) { // ゆめかわ本体の 📚300作品 へ
+    try { const q = JSON.parse(localStorage.getItem("yk_read300_q") || "[]"); if (!q.some((x) => x.id === id)) q.push({ d: today(), k: "4コマ", id: id }); localStorage.setItem("yk_read300_q", JSON.stringify(q.slice(-50))); } catch (e) {}
+  }
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let cur = dayNo % EP.length, step = 0;
+  const hl = (t) => t.replace(/★(.+?)★/g, "<mark>$1</mark>");
+  function koma(e) {
+    return e.k.map((p, i) => {
+      const w = W[p[0]];
+      return `<div class="koma"><span class="no">${i + 1}</span>` + (p[0] === "x" ? `<div class="nar">${p[2] ? hl(p[2]) : ""}</div>` :
+        `<div class="who">${w[0]}<small>${w[1]}</small></div><div>${p[1] ? `<div class="bub">${hl(p[1])}</div>` : ""}${p[2] ? `<div class="nar" style="margin-top:4px">${hl(p[2])}</div>` : ""}</div>`) + `</div>`;
+    }).join("");
+  }
+  function show() {
+    const e = EP[cur];
+    let h = `<div class="list">${EP.map((x, i) => `<button type="button" data-i="${i}" class="${done[i] ? "done" : ""}" ${i === cur ? 'style="border-color:#9f1239"' : ""}>${i === dayNo % EP.length ? "📅" : ""}${i + 1}</button>`).join("")}</div>`;
+    h += `<div class="card" style="padding:10px"><div style="font-size:12px;color:var(--sub)">第${cur + 1}話${cur === dayNo % EP.length ? "（きょうの 1話）" : ""}</div>${koma(e)}</div>`;
+    if (step === 0) {
+      h += `<div class="card">ここでの「<mark>${e.w}</mark>」は どんな 意味？<div class="choices">${shuffle(e.ch).map((c) => `<button type="button" data-c="${c}">${c}</button>`).join("")}</div><div class="msg" id="m"></div></div>`;
+    } else if (step === 1) {
+      h += `<div class="card">⭕ 正解！ では、<b>いちばんの ヒントは どの コマ</b>だった？<div class="choices k4">${[1, 2, 3, 4].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("")}</div><div class="msg" id="m"></div></div>`;
+    } else {
+      h += `<div class="card"><b>「${e.w}」</b>＝ ${e.ch[0]}<div class="tip">🔍 ${e.why}</div><div class="tip">💡 ことば探偵の コツ：知らない ことばは、<b>前と あとの コマ</b>（何が 起きた？ どんな 顔？）から すいりする。</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" id="nx">つぎの 話を 読む</button></div></div>`;
+    }
+    $("#view").innerHTML = h;
+    $("#view").querySelectorAll(".list button").forEach((b) => b.onclick = () => { cur = +b.dataset.i; step = 0; show(); });
+    $("#view").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+      if (b.dataset.c === e.ch[0]) { step = 1; show(); }
+      else { b.classList.add("ng"); $("#m").className = "msg ng"; $("#m").textContent = "もう一度 コマを 読んで みよう。何が 起きて いる？"; }
+    });
+    $("#view").querySelectorAll("[data-k]").forEach((b) => b.onclick = () => {
+      const ok = +b.dataset.k === e.clue;
+      if (ok || b.dataset.tried) { step = 2; done[cur] = 1; store(); pushRead("yk4-" + (cur + 1)); show(); return; }
+      b.classList.add("ng"); b.dataset.tried = 1; $("#view").querySelectorAll("[data-k]").forEach((x) => x.dataset.tried = 1);
+      $("#m").className = "msg ng"; $("#m").textContent = "そこも ヒントに なるね。でも もっと はっきり わかる コマが あるよ（" + e.clue + "コマめ）。もう一度 おしてね。";
+    });
+    const nx = $("#nx"); if (nx) nx.onclick = () => { cur = (cur + 1) % EP.length; step = 0; show(); };
+  }
+  show();
+}
+</script>
+</body>
+</html>

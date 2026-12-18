@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>えらんで 進む おはなし 📖</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-18追加（保護者「採用」：動画「語彙力・読解力。ステップ2＝ノベルゲーム（文章を 理解して 能動的に えらぶ）」）。
+     オリジナルの 短い おはなし。文章を 読んで 次の 行動を えらぶ。えらぶ 手がかりは 条件（ただし〜）・気持ち・ことばの 意味。
+     読みおとして ちがう 道を えらぶと、ちょっと へんな 展開 → 「もう一度 読む」で その 場面に もどる（しからない）。
+     1話 6〜7場面、週 1話ずつ ふやす（EPS に 足す）。さいごまで 読むと localStorage yk_read300_q に 入れ、ゆめかわ本体が「📚 300作品」に 数える。セーブ・GAS なし。 -->
+<style>
+  :root { --ink: #3f3a4f; --sub: #7a6985; --ok: #059669; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #1e1b4b; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; color: #fff; } .lead { font-size: 12.5px; font-weight: 700; color: #c7d2fe; line-height: 1.6; margin-bottom: 8px; }
+  .stage { background: #fffbeb; border-radius: 18px; padding: 14px; margin: 8px 0; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .bg { font-size: 40px; text-align: center; letter-spacing: 6px; margin-bottom: 6px; }
+  .txt { font-size: 15.5px; font-weight: 700; line-height: 2; white-space: pre-line; }
+  .txt b { color: #b45309; }
+  .who { display: inline-block; background: #ede9fe; color: #5b21b6; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 900; margin-right: 4px; }
+  .choices { display: grid; gap: 8px; margin-top: 12px; }
+  .choices button { border: 2px solid #c7d2fe; background: #fff; border-radius: 14px; padding: 11px 12px; font: 900 14.5px 'Zen Maru Gothic', sans-serif; color: var(--ink); cursor: pointer; min-height: 48px; text-align: left; }
+  .oops { background: #fee2e2; border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: 14px; font-weight: 700; line-height: 1.8; }
+  .clue { background: #fef9c3; border-radius: 12px; padding: 8px 10px; margin-top: 8px; font-size: 13px; font-weight: 700; }
+  .btn { border: none; border-radius: 12px; padding: 10px 14px; font: 900 13.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #4f46e5; color: #fff; min-height: 44px; margin-top: 8px; }
+  .eps { display: grid; gap: 8px; }
+  .eps button { border: none; border-radius: 14px; background: #fff; padding: 12px; text-align: left; font: 900 14.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; color: var(--ink); }
+  .eps small { display: block; font-weight: 700; color: var(--sub); font-size: 12px; }
+  .prog { color: #c7d2fe; font-size: 12px; font-weight: 900; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 えらんで 進む おはなし</h1>
+  <div class="lead">文章を よく 読んで、次に どう するか えらぼう。<b>「ただし」「〜だけ」「気持ち」</b> が 手がかり。ちがっても だいじょうぶ、もう一度 読めば いい。</div>
+  <div id="view"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  // 場面：{bg, t（本文。**で 強調）, ch:[{t:えらぶ 文, ok:true|false, oops:へんな 展開, clue:どこを 読めば いい？}] }
+  const EPS = [
+    { id: "nv1", title: "第1話 図書館の なぞの メモ", sub: "ことばの 意味・ただし・順番",
+      sc: [
+        { bg: "📚🦄🐱", t: "土曜日の 図書館。ニコと クロぽんは「なぞときの 会」に やって きた。\n入口に メモが はって ある。\n「参加する 人は、2かいの **読書室** へ。**ただし、くつは 1かいの げた箱に 入れて から** 上がること。」",
+          ch: [{ t: "くつを げた箱に 入れてから、2かいへ 行く", ok: true },
+               { t: "いそいで そのまま 2かいへ 行く", oops: "2かいの 入口で 係の 人に「あら、くつの まま？」と 言われ、クロぽんは 階だんを 3回 行ったり来たり……。", clue: "「ただし」の あとに 大事な ことが 書いて あるよ。" },
+               { t: "くつを 手に 持って 2かいへ 行く", oops: "くつを かかえた まま 読書室へ。本の 上に どろが ぽろり。ニコ「あわわ……」", clue: "くつを「どこに」入れるか 書いて あるね。" }] },
+        { bg: "🗝️📜", t: "読書室の 先生が 言った。\n「なぞは 3つ。1つめの ヒントは **『いちばん 古い 本の 中』** に あります。」\nたなには 3さつの 本。\n・赤い 本：**2010年**に 作られた\n・青い 本：**1985年**に 作られた\n・緑の 本：**2001年**に 作られた",
+          ch: [{ t: "青い 本を ひらく", ok: true },
+               { t: "赤い 本を ひらく", oops: "赤い 本を ひらくと、中は 新しい 料理の レシピ。クロぽん「おなか すいた……」", clue: "「古い」＝作られた 年が 前（数が 小さい）ほう。" },
+               { t: "いちばん 分厚い 緑の 本を ひらく", oops: "分厚くて 重い！ ひらいたけど ヒントは ない。「古い」と「厚い」は ちがうね。", clue: "聞かれて いるのは「古い」。年を くらべよう。" }] },
+        { bg: "✉️🐾", t: "青い 本に 紙が はさまって いた。\n「2つめの ヒントは、**へんじを しない ねこ** が 知って いる。」\nまどべに ねこの おきものが 3つ。\n・しろねこ「にゃー」と なく ボタンつき\n・くろねこ ボタン なし、**だまって すわって いる**\n・ちゃねこ「よんだ？」と しゃべる ボタンつき",
+          ch: [{ t: "くろねこの おきものを しらべる", ok: true },
+               { t: "しゃべる ちゃねこを しらべる", oops: "ボタンを おすと「よんだ？」。何回 おしても「よんだ？」。へんじを して しまったね。", clue: "「へんじを しない」＝声が 出ない ねこ。" },
+               { t: "しろねこを しらべる", oops: "「にゃー！」大きな 声に クロぽんが とび上がった。", clue: "声を 出さない ねこは どれ？" }] },
+        { bg: "😟🦔", t: "くろねこの 下に 3つめの ヒントの 紙……の はずが、そこには **しょんぼりした ハリネズミの チク** が いた。\n「ぼく、ヒントの 紙を うっかり やぶいちゃった。おこられると 思って、言い出せなくて……。」\nチクは 下を 向いて、手を ぎゅっと にぎって いる。",
+          ch: [{ t: "「教えて くれて ありがとう。いっしょに 先生に 言いに 行こう」", ok: true },
+               { t: "「なんで やぶいたの！」と 言う", oops: "チクは ますます 小さく なって、なきそうに なった。ニコ「……ちがう 言い方を して みよう。」", clue: "チクは どんな 気持ち？「おこられると 思って 言い出せない」。" },
+               { t: "だまって ほかの 紙を さがす", oops: "チクは ひとりで ぽつん。気持ちを 聞いて もらえなかったね。", clue: "チクの 気持ちを 考えると、何と 言う？" }] },
+        { bg: "🧩", t: "先生は にっこり。「正直に 言えて えらいね。」\nやぶれた 紙を つなぐと 3つめの ヒントが 読めた。\n「答えは、**1つめと 2つめの ヒントの 場所の 頭文字**、そのあとに **この 紙の 2文字『しゅ』**を、**この じゅんに** ならべた ことば。」\n1つめ＝**あ**おい 本　2つめ＝**く**ろねこ",
+          ch: [{ t: "「あ・く・しゅ」で「あくしゅ」！", ok: true },
+               { t: "「しゅ・く・あ」で「しゅくあ」", oops: "ニコ「しゅくあ？ 何かの じゅもん？」ならべる じゅんが ぎゃくだったね。", clue: "「1つめ → 2つめ → しゅ」の じゅんだよ。" },
+               { t: "「あおい・くろねこ・しゅ」", oops: "長い じゅもんに なっちゃった。頭文字は 1文字ずつ だったね。", clue: "「頭文字」＝ことばの さいしょの 1文字。" }] },
+        { bg: "🤝🦄🐱🦔", t: "先生「そう、答えは **あくしゅ**。なかなおりと、なかまに なる しるしです。」\nチクは ニコと クロぽんと あくしゅを した。\nクロぽん「なぞときって、**よく 読む** と ちゃんと 答えが 見つかるんだね。」\n\nおしまい。" }
+      ] }
+  ];
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  let done = {}; try { done = JSON.parse(localStorage.getItem("novel_v1")) || {}; } catch (e) {}
+  const store = () => { try { localStorage.setItem("novel_v1", JSON.stringify(done)); } catch (e) {} };
+  function pushRead(id) { try { const q = JSON.parse(localStorage.getItem("yk_read300_q") || "[]"); if (!q.some((x) => x.id === id)) q.push({ d: today(), k: "おはなし", id: id }); localStorage.setItem("yk_read300_q", JSON.stringify(q.slice(-50))); } catch (e) {} }
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const md = (t) => t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let ep = null, si = 0, oops = null, miss = 0;
+  function list() {
+    $("#view").innerHTML = `<div class="eps">${EPS.map((e, i) => `<button type="button" data-i="${i}">${done[e.id] ? "✅ " : "📖 "}${e.title}<small>${e.sub}</small></button>`).join("")}</div><div class="lead" style="margin-top:10px">おはなしは ときどき ふえるよ。</div>`;
+    $("#view").querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { ep = EPS[+b.dataset.i]; si = 0; oops = null; miss = 0; show(); });
+  }
+  let order = [];
+  function show() {
+    const s = ep.sc[si], last = si === ep.sc.length - 1;
+    if (!oops) order = s.ch ? shuffle(s.ch.map((_, i) => i)) : [];
+    let h = `<div class="prog">${ep.title}　${si + 1} / ${ep.sc.length}</div><div class="stage"><div class="bg">${s.bg}</div><div class="txt">${md(s.t)}</div>`;
+    if (oops) h += `<div class="oops">💥 ${oops.oops}</div><div class="clue">🔍 ${oops.clue}</div><button type="button" class="btn" id="back">もう一度 読む</button>`;
+    else if (s.ch) h += `<div class="choices">${order.map((i) => `<button type="button" data-c="${i}">${s.ch[i].t}</button>`).join("")}</div>`;
+    else h += `<div class="clue">🎉 さいごまで 読んだ！ ${miss ? "もう一度 読んで 道を 見つけた 場面：" + miss + "こ。読みなおせたのが すごい。" : "1回で ぜんぶ 正しい 道！"}</div><button type="button" class="btn" id="end">おはなしの リストへ</button>`;
+    h += `</div>`;
+    $("#view").innerHTML = h; window.scrollTo(0, 0);
+    $("#view").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { const c = s.ch[+b.dataset.c]; if (c.ok) { si++; oops = null; show(); } else { miss++; oops = c; show(); } });
+    const bk = $("#back"); if (bk) bk.onclick = () => { oops = null; show(); };
+    const en = $("#end"); if (en) { done[ep.id] = 1; store(); pushRead(ep.id); en.onclick = list; }
+  }
+  list();
+}
+</script>
+</body>
+</html>
