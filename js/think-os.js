@@ -559,6 +559,18 @@
   }
 
   /* ---- 💡 なんのため？ ---- */
+  // ★2026-12-19 🩺 学問の 5つの しごと（保護者「採用」：経済学の 本「医学＝知り・調べ・治し・予防する 学問。経済学も 同じ 形」＋ りお の「みんな 長生きして ほしい」から 5つめ「癒す」）。
+  //   はじめての 1回だけ くわしく（S().five）、あとは 1行。問題は ふやさない。くわしくは lab/探究/lab_nagaiki.html
+  function fiveHtml() {
+    var s = S(), first = !s.five; if (first) { s.five = 1; }
+    var line = "🔎 知る → 🧪 調べる → 🩹 治す → 🛡 予防する → 🫶 癒す";
+    if (!first) return '<div class="sub" style="text-align:center;margin:6px 0">🩺 学問の 5つの しごと：' + line + '</div>';
+    return '<div class="why" style="background:#fdf2f8;border-color:#fbcfe8"><div style="font-size:14px;font-weight:900;color:#9d174d">🩺 学問の 5つの しごと</div>' +
+      '<div class="r"><b>お医者さん</b><span>体の しくみを 知る → 病気の わけを 調べる → 治す → かからない ように 予防する → 不安な 気持ちを 癒す</span></div>' +
+      '<div class="r"><b>理科・社会も</b><span>天気：空を 知る → 雲を 調べる → 大雨に そなえる（予防）。くらし：町の こまりごとを 調べて 解決する</span></div>' +
+      '<div class="r"><b>だから</b><span>勉強は、だれかを 守る ための 道具。「この 単元は 5つの どれに 使える？」と 考えて みよう</span></div>' +
+      '<div class="sub" style="text-align:center">' + line + '</div></div>';
+  }
   function whyHtml() {
     var o = unitOrder(), ids = Object.keys(PURPOSE);
     var cur = ui.uid && PURPOSE[ui.uid] ? ui.uid : o.now.concat(o.soon).filter(function (u) { return PURPOSE[u]; })[0] || ids[0];
@@ -576,7 +588,7 @@
     var steps = THINK_OS.steps.filter(function (s) { return s.role !== "why"; }).map(function (s) { return s.icon; }).join(" → ");
     return '<div class="why"><div style="font-size:15px;font-weight:900;color:#155e75">' + P.icon + ' ' + esc(unitName(cur)) + '</div>' +
       gHtml + '<div class="r"><b>😣 こまりごと</b><span>' + esc(P.trouble) + '</span></div><div class="r"><b>✨ この 学びで</b><span>' + esc(P.can) + '</span></div><div class="r"><b>🧭 だから</b><span>' + esc(P.so) + '</span></div>' +
-      '<div class="sub" style="text-align:center;margin-top:4px">このあと OS の じゅんばんで：' + steps + '</div></div>' +
+      '<div class="sub" style="text-align:center;margin-top:4px">このあと OS の じゅんばんで：' + steps + '</div></div>' + fiveHtml() +
       '<div class="q">ほかの 単元</div>' + ids.filter(function (u) { return u !== cur; }).map(function (u) {
         var tag = o.now.indexOf(u) >= 0 ? " 📌いま" : o.soon.indexOf(u) >= 0 ? " もうすぐ" : "";
         return '<button type="button" class="opt" data-t="whyu" data-v="' + u + '">' + PURPOSE[u].icon + ' ' + esc(unitName(u)) + '<span class="sub">' + tag + '</span></button>';

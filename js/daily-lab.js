@@ -13,6 +13,7 @@
     "lab/算数/lab_sankaku_jougi.html": ["📐", "三角定規 角度ラボ", "2まいの 三角定規で 75° や 105° を 作ろう"],
     "lab/算数/lab_kakudo_kankei.html": ["📏", "角度の きまり ラボ", "一直線・向かい合う 角・三角形の 角を 動かして くらべよう"],
     "lab/算数/lab_bunshoudai.html": ["✏️", "文章題 読みとり＆つくる ラボ", "聞かれて いる ことは どれ？ 答えから 問題を 作ろう"],
+    "lab/探究/lab_nagaiki.html": ["🩺", "ながいきラボ", "知る・調べる・治す・予防する・癒す。家族の ながいき作戦を 立てよう"],
     "lab/国語/lab_yonkoma.html": ["🎭", "4コマ ことば探偵", "知らない ことばの 意味を 絵と ながれから すいり（1日 1話）"],
     "lab/国語/lab_novel.html": ["📖", "えらんで 進む おはなし", "よく 読んで 次の 行動を えらぶ。ただし・気持ち・ことばが 手がかり"],
     "lab/社会/lab_todofuken.html": ["🗾", "都道府県 すこしずつ マップ", "地方を 1つずつ。場所あて・名前あて・ヒントあて"],
@@ -45,8 +46,8 @@
     "lab/算数/lab_maker_tenbin.html": ["⚖️", "魔法の 天びんラボ", "左右が つりあうのは どこ？"],
     "lab/算数/lab_balance.html": ["⚖️", "てんびん 実験ラボ", "重さと きょりで つりあう？"]
   };
-  var EXTRA = ["lab/国語/lab_yonkoma.html", "lab/国語/lab_novel.html", "lab/算数/lab_sankaku_jougi.html", "lab/算数/lab_kakudo_kankei.html", "lab/算数/lab_bunshoudai.html", "lab/社会/lab_todofuken.html", "lab/理科/lab_atataka_kuuki.html", "lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
-  var NEW = { "lab/算数/lab_sankaku_jougi.html": ["2026-12-18", "2026-12-20"], "lab/算数/lab_kakudo_kankei.html": ["2026-12-21", "2026-12-23"], "lab/社会/lab_todofuken.html": ["2026-12-24", "2026-12-26"], "lab/算数/lab_bunshoudai.html": ["2026-12-27", "2026-12-29"], "lab/国語/lab_yonkoma.html": ["2026-12-30", "2027-01-01"], "lab/国語/lab_novel.html": ["2027-01-02", "2027-01-04"],  "lab/理科/lab_atataka_kuuki.html": ["2026-12-09", "2026-12-15"], "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-08"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
+  var EXTRA = ["lab/探究/lab_nagaiki.html", "lab/国語/lab_yonkoma.html", "lab/国語/lab_novel.html", "lab/算数/lab_sankaku_jougi.html", "lab/算数/lab_kakudo_kankei.html", "lab/算数/lab_bunshoudai.html", "lab/社会/lab_todofuken.html", "lab/理科/lab_atataka_kuuki.html", "lab/算数/lab_omiyage.html", "lab/社会/lab_shukushaku.html", "lab/探究/lab_hashiru.html", "lab/算数/lab_mawaru_nami.html", "lab/算数/lab_maker_tenbin.html", "lab/算数/lab_balance.html", "lab/国語/lab_rensou.html"];
+  var NEW = { "lab/算数/lab_sankaku_jougi.html": ["2026-12-18", "2026-12-20"], "lab/算数/lab_kakudo_kankei.html": ["2026-12-21", "2026-12-23"], "lab/社会/lab_todofuken.html": ["2026-12-24", "2026-12-26"], "lab/算数/lab_bunshoudai.html": ["2026-12-27", "2026-12-29"], "lab/国語/lab_yonkoma.html": ["2026-12-30", "2027-01-01"], "lab/国語/lab_novel.html": ["2027-01-02", "2027-01-04"], "lab/探究/lab_nagaiki.html": ["2027-01-05", "2027-01-07"],  "lab/理科/lab_atataka_kuuki.html": ["2026-12-09", "2026-12-15"], "lab/算数/lab_omiyage.html": ["2026-12-06", "2026-12-08"], "lab/探究/lab_hashiru.html": ["2026-11-29", "2026-12-05"], "lab/算数/lab_mawaru_nami.html": ["2026-11-11", "2026-11-17"], "lab/国語/lab_rensou.html": ["2026-11-18", "2026-11-22"] };
 
   function today() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function iso() { var d = new Date(window.currentServerTime || Date.now()); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

@@ -484,7 +484,7 @@
     var streakAlive = sd().tutorPlanLastDoneDate === todayKey() || sd().tutorPlanLastDoneDate === yesterdayKey();
     if (footEl) {
       footEl.innerHTML = allDone
-        ? "🎉 きょうの プラン たっせい！ 🔥<b>" + streak + "日</b> れんぞく<br><span style=\"font-size:12px;\">" + (everyDone ? "🎀 「できたら」も ぜんぶ できた！ ふくろ もう 1つ" : "✅ きょうは ここまでで 十分。「できたら」も ぜんぶ やると 🎀 もう 1つ（あと " + optLeft + "つ）") + "</span>"
+        ? "🎉 きょうの プラン たっせい！ 🔥<b>" + streak + "日</b> れんぞく<br><span style=\"font-size:12px;\">" + (everyDone ? "🎀 「できたら」も ぜんぶ できた！ ふくろ もう 1つ" : "✅ きょうは ここまでで 十分。「できたら」も ぜんぶ やると 🎀 もう 1つ（あと " + optLeft + "つ）") + "</span>" + fitHtml(p)
         : p.light ? "🌙 番号の 1つが できたら、きょうは おしまいで OK。🔥れんぞくも つづくよ"
         : "番号の " + p.steps.filter(function (x) { return !x.optional; }).length + "つが できたら <b>+" + PLAN_REWARD_Q + "Q ＆ 🥚 ＆ 🎀 ＆ 🧩+" + PLAN_SHARDS + "</b>" + (streakAlive && streak > 0 ? "　🔥れんぞく <b>" + streak + "日</b>" : "") + "<br><span style=\"font-size:11.5px;\">「できたら」も ぜんぶで 🎀 もう 1つ。⏱ めやすは 15〜20分</span>";
     }
@@ -506,6 +506,26 @@
     if (allDone && !p.rewarded) giveReward(p);
     if (allDone && everyDone && !p.rewardedAll) giveRewardAll(p);
   }
+
+  // ★2026-12-19（保護者「採用」：動画「毎日 ふりかえる＝見積もりちがいか、やり方か」）プラン たっせいの あとに 1タップだけ。
+  //   ちょうど よかった／多かった／やり方を かえたい。とばして OK・ごほうび なし・わけは 聞かない。p.fit と saveData.planFit [[日,k,かるめ]]（35日）。LOG「🎯まなびプラン：ふりかえり」。
+  var FIT = { ok: ["👌", "ちょうど よかった"], much: ["😵", "多かった"], way: ["🔧", "やり方を かえたい"] };
+  function fitHtml(p) {
+    if (window.studyRuleOff && window.studyRuleOff("planFit")) return "";
+    var B = "border:2px solid #e9d5ff;background:#fff;border-radius:12px;padding:4px 8px;min-height:40px;font:900 12px 'Zen Maru Gothic',sans-serif;color:#6b21a8;cursor:pointer;";
+    if (p.fit && FIT[p.fit]) return '<br><span style="font-size:11.5px;color:#7e22ce;">ふりかえり：' + FIT[p.fit][0] + " " + FIT[p.fit][1] + (p.fit === "much" ? "（あしたは へとへとボタンも 使えるよ）" : p.fit === "way" ? "（おうちの 人と 作戦を 話して みよう）" : "") + "</span>";
+    return '<div style="margin-top:6px;font-size:12px;font-weight:800;color:#6b21a8;">きょうの プランは どうだった？（おさなくて OK）</div><div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:4px;">' +
+      Object.keys(FIT).map(function (k) { return '<button type="button" style="' + B + '" onclick="window.tutorPlanFit(\'' + k + '\')">' + FIT[k][0] + " " + FIT[k][1] + "</button>"; }).join("") + "</div>";
+  }
+  window.tutorPlanFit = function (k) {
+    var d = sd(), p = d && d.tutorPlan; if (!p || !FIT[k] || p.fit) return;
+    p.fit = k;
+    var a = Array.isArray(d.planFit) ? d.planFit.filter(function (x) { return x[0] !== todayKey(); }) : [];
+    a.push([todayKey(), k, p.light ? 1 : 0]); d.planFit = a.slice(-35);
+    if (window.saveGame) window.saveGame();
+    if (window.syncWithGoogleSpreadsheet) window.syncWithGoogleSpreadsheet("LOG", { stage: "🎯まなびプラン", msg: "ふりかえり：" + FIT[k][1] + (p.light ? "（かるめの日）" : "") + " [" + (p.steps || []).map(function (s) { return s.role || s.kind; }).join(", ") + "]" });
+    try { render(); } catch (e) {}
+  };
 
   // ★2026-11-12「できたら」も ふくめて ぜんぶ できた → 🎀 もう 1つ（1日 1回。plan2 は 1日 1つまで）
   function giveRewardAll(p) {

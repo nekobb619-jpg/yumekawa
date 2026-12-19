@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🩺 ながいきラボ</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- ★2026-12-19追加（保護者「採用」：経済学の 本「医学＝体の しくみを 知り・原因を 調べ・治したり 予防したり する 学問」＋ りお の「みんな 長生きして ほしい」→ 5つめ「癒す」）。
+     ① 5つの しごと なかま分け（場面カード 15まい、えらぶだけ）② 家族の ながいき作戦（5つの しごとから 1つずつ えらんで カード・印刷）③ 学問は みんな 同じ 形（天気・地震・町）。
+     家族の 体の ぐあいは 聞かない・記録しない。作戦カードは この たんまつの localStorage nagaiki_v1 だけ。セーブ・GAS なし。 -->
+<style>
+  :root { --ink: #4a3b52; --sub: #7a6985; --ok: #059669; --ng: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Zen Maru Gothic', sans-serif; color: var(--ink); background: #fdf2f8; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 28px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; } .lead { font-size: 12.5px; font-weight: 700; color: var(--sub); line-height: 1.6; }
+  .tabs { display: flex; gap: 6px; margin: 10px 0; } .tabs button { flex: 1; border: none; border-radius: 12px; padding: 9px 4px; font: 900 12.5px 'Zen Maru Gothic', sans-serif; background: #fce7f3; color: #9d174d; cursor: pointer; min-height: 44px; }
+  .tabs button.on { background: #db2777; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 12px 13px; margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.7; }
+  .five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; font-size: 11.5px; font-weight: 900; }
+  .five div { background: #fff; border-radius: 10px; padding: 6px 2px; } .five span { display: block; font-size: 22px; }
+  .scene { font-size: 16px; font-weight: 900; padding: 6px 0 2px; } .scene .e { font-size: 34px; display: block; text-align: center; }
+  .ch { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+  .ch button { border: 2px solid #fbcfe8; background: #fff; border-radius: 12px; padding: 6px 2px; font: 900 11.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; min-height: 56px; color: var(--ink); }
+  .ch button span { display: block; font-size: 20px; }
+  .ch button.ok { border-color: var(--ok); background: #ecfdf5; } .ch button.ng { border-color: var(--ng); background: #fff1f2; }
+  .msg { min-height: 1.6em; font-weight: 900; margin-top: 6px; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.ng { color: var(--ng); }
+  .btn { border: none; border-radius: 12px; padding: 9px 14px; font: 900 13px 'Zen Maru Gothic', sans-serif; cursor: pointer; background: #db2777; color: #fff; min-height: 44px; margin-top: 6px; }
+  .btn.sub { background: #fce7f3; color: #9d174d; }
+  .opt { display: block; width: 100%; text-align: left; border: 2px solid #fbcfe8; background: #fff; border-radius: 12px; padding: 9px 11px; margin-top: 6px; font: 900 13.5px 'Zen Maru Gothic', sans-serif; cursor: pointer; color: var(--ink); min-height: 44px; }
+  .opt.on { border-color: #db2777; background: #fdf2f8; }
+  .plan { text-align: left; border: 3px dashed #f9a8d4; border-radius: 16px; padding: 12px; background: #fff; }
+  .plan h2 { font-size: 17px; text-align: center; margin: 0 0 8px; color: #9d174d; }
+  .plan .row { display: grid; grid-template-columns: 88px 1fr; gap: 6px; padding: 7px 0; border-bottom: 1px dotted #fbcfe8; font-size: 14px; font-weight: 800; }
+  .bar { height: 8px; background: #fce7f3; border-radius: 999px; overflow: hidden; margin: 6px 0; } .bar i { display: block; height: 100%; background: #db2777; }
+  @media print { body { background: #fff; } .wrap > *:not(#printarea) { display: none !important; } #printarea { display: block !important; } .plan { font-size: 16px; } }
+  #printarea { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🩺 ながいきラボ</h1>
+  <div class="lead">お医者さんの 学問（医学）には 5つの しごとが あるよ。みんなに 長生きして もらう ための しごと。</div>
+  <div class="five" style="margin-top:8px">
+    <div><span>🔎</span>知る</div><div><span>🧪</span>調べる</div><div><span>🩹</span>治す</div><div><span>🛡</span>予防する</div><div><span>🫶</span>癒す</div>
+  </div>
+  <div class="lead" style="margin-top:6px">🔎 知る＝<b>みんなの 体の しくみ</b>を 学ぶ　🧪 調べる＝<b>いまの その 人の ようす</b>を はかる・見る<br>🩹 治す＝けがや 病気を よく する　🛡 予防する＝<b>なる 前に</b> ふせぐ　🫶 癒す＝<b>気持ち</b>を 楽に する</div>
+  <div class="tabs"><button type="button" data-t="0" class="on">① なかま分け</button><button type="button" data-t="1">② ながいき作戦</button><button type="button" data-t="2">③ ほかの 学問も</button></div>
+  <div id="view"></div>
+  <div id="printarea"></div>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const J = [["🔎", "知る"], ["🧪", "調べる"], ["🩹", "治す"], ["🛡", "予防する"], ["🫶", "癒す"]];
+  // [えもじ, 場面, 正解の しごと番号, ひとこと]
+  const SC = [
+    ["🦴", "骨や 筋肉が どう 動くのか、本で 学ぶ", 0, "みんなの 体に 共通の しくみを 学ぶのは「知る」。"],
+    ["🌡️", "体温計で 熱を はかる", 1, "いまの 自分の 体の ようすを はかるのは「調べる」。"],
+    ["🩹", "すりきずを 水で あらって、ばんそうこうを はる", 2, "けがを よく するのは「治す」。"],
+    ["🧼", "外から 帰ったら 手を あらう", 3, "かぜに なる 前に ふせぐのは「予防する」。"],
+    ["👂", "ぐあいの わるい 人の 話を ゆっくり 聞く", 4, "不安な 気持ちを 楽に するのは「癒す」。"],
+    ["🫀", "心ぞうが 血を 体じゅうに 送る しくみを 学ぶ", 0, "だれの 心ぞうにも 同じ しくみ → 「知る」。"],
+    ["🩺", "お医者さんが むねの 音を 聞いて、せきの わけを さがす", 1, "この 人の いまの ようすを 見るのは「調べる」。"],
+    ["💊", "熱が 出たので、薬を のんで ゆっくり ねる", 2, "病気を よく するのは「治す」。"],
+    ["🪟", "へやの 空気を ときどき 入れかえる", 3, "かぜの もとを へらして ふせぐ →「予防する」。"],
+    ["✉️", "入院して いる おばあちゃんに 手紙を 書く", 4, "元気に なる 気持ちを とどけるのは「癒す」。"],
+    ["📏", "けんこう しんだんで 身長や 体重を はかる", 1, "いまの 自分を はかって 見るのは「調べる」。"],
+    ["🦿", "折れた 骨を ギプスで 動かない ように する", 2, "けがを よく するのは「治す」。"],
+    ["🚶", "毎日 歩いて、足の 力を たもつ", 3, "弱く なる 前に ふせぐのは「予防する」。"],
+    ["🐱", "ねこを なでて、ほっと する", 4, "気持ちが 楽に なるのは「癒す」。"],
+    ["🍚", "よく かんで 食べ、早く ねる", 3, "病気に なりにくい 体を 作る →「予防する」。"]
+  ];
+  // ② 作戦：しごとごとに 3つ（家で できる こと。家族の 体の ぐあいは 聞かない）
+  const PLAN = [
+    ["体の しくみを 1つ 学んで 家族に 話す", "ラボで 学んだ 骨・筋肉の しくみを 話す", "長生きの 動物を 図かんで しらべる"],
+    ["家族の 歩いた 歩数を いっしょに 見る", "みんなで 体温を はかる日を きめる", "ねた 時間を 1週間 グラフに する"],
+    ["けがを した 人に ばんそうこうを とって くる", "かぜの 人に 水を もって くる", "救急箱の 中身を いっしょに たしかめる"],
+    ["家族で 手あらいの 歌を うたう", "週末に いっしょに 散歩する", "ごはんの 前に 野菜を 1つ ふやす"],
+    ["「ありがとう」を 1日 1回 言う", "肩たたきを する", "家族の 話を さいごまで 聞く"]
+  ];
+  const STEP3 = [
+    ["⛈️", "天気予報で 大雨が わかったので、早めに にげる 道を 家族で きめる", 3, "なる 前に そなえる →「予防する」。理科の 天気と つながるね。"],
+    ["🌏", "地しんが どうして おきるのか、地面の しくみを 学ぶ", 0, "しくみを 学ぶのは「知る」。"],
+    ["📋", "町の ごみが 多い わけを、アンケートで しらべる", 1, "いまの ようすを 見て わけを さがす →「調べる」。社会の 学びと つながるね。"],
+    ["🧹", "ごみ ひろいを して、公園を きれいに もどす", 2, "こまった ことを よく する →「治す（解決する）」。"],
+    ["🌼", "ひなん所で こまって いる 人に、あたたかい 声を かける", 4, "気持ちを 楽に する →「癒す」。"]
+  ];
+  let tab = 0, i = 0, ok = 0, tried = false, i3 = 0;
+  let mine = {}; try { mine = JSON.parse(localStorage.getItem("nagaiki_v1")) || {}; } catch (e) {}
+  const store = () => { try { localStorage.setItem("nagaiki_v1", JSON.stringify(mine)); } catch (e) {} };
+  const order = SC.map((_, n) => (n * 7) % SC.length); // 7とびで ならべる（同じ しごとが つづかない）
+  function quiz(list, idx, onNext, endHtml) {
+    if (idx >= list.length) return endHtml;
+    const s = list[idx];
+    return `<div class="card"><div class="bar"><i style="width:${idx / list.length * 100}%"></i></div><div style="font-size:12px;color:var(--sub)">${idx + 1} / ${list.length}　この 場面は どの しごと？</div>
+      <div class="scene"><span class="e">${s[0]}</span>${s[1]}</div>
+      <div class="ch">${J.map((j, k) => `<button type="button" data-j="${k}"><span>${j[0]}</span>${j[1]}</button>`).join("")}</div>
+      <div class="msg" id="m"></div><div id="nx"></div></div>`;
+  }
+  function bindQuiz(list, idx, next) {
+    const s = list[idx]; if (!s) return; tried = false;
+    document.querySelectorAll("[data-j]").forEach((b) => b.onclick = () => {
+      const k = +b.dataset.j;
+      if (k === s[2]) {
+        if (!tried) ok++;
+        b.classList.add("ok"); $("#m").className = "msg ok"; $("#m").textContent = "⭕ " + s[3];
+        document.querySelectorAll("[data-j]").forEach((x) => x.onclick = null);
+        $("#nx").innerHTML = `<button type="button" class="btn" id="go">つぎへ</button>`; $("#go").onclick = next;
+      } else {
+        tried = true; b.classList.add("ng"); $("#m").className = "msg ng";
+        $("#m").textContent = k === 0 && s[2] === 1 ? "おしい！ 「みんなの しくみ」かな？「いまの この 人」かな？" : k === 1 && s[2] === 0 ? "おしい！ はかって いる？ それとも しくみを 学んで いる？" : "もう一度。なる 前？ なった あと？ 体？ 気持ち？";
+      }
+    });
+  }
+  function show() {
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", +b.dataset.t === tab));
+    let h = "";
+    if (tab === 0) {
+      const list = order.map((k) => SC[k]);
+      h = quiz(list, i, null, `<div class="card" style="text-align:center"><div style="font-size:36px">🎉</div>${list.length}まい中 1回目で ${ok}まい 正解！<br><span style="font-size:13px;color:var(--sub)">まよった カードは「なる 前？ あと？」「体？ 気持ち？」で 考えると わかるよ。</span><br><button type="button" class="btn" id="re">もう一度</button> <button type="button" class="btn sub" id="to2">② ながいき作戦へ</button></div>`);
+      $("#view").innerHTML = h;
+      bindQuiz(list, i, () => { i++; show(); });
+      const re = $("#re"); if (re) re.onclick = () => { i = 0; ok = 0; show(); };
+      const t2 = $("#to2"); if (t2) t2.onclick = () => { tab = 1; show(); };
+    } else if (tab === 1) {
+      const n = Object.keys(mine).length;
+      h = `<div class="card">家族に 長生きして もらう 作戦を 立てよう。5つの しごとから 1つずつ、家で できる ことを えらんでね。</div>` +
+        J.map((j, k) => `<div class="card"><b>${j[0]} ${j[1]}</b>${PLAN[k].map((p, m) => `<button type="button" class="opt ${mine[k] === m ? "on" : ""}" data-k="${k}" data-m="${m}">${mine[k] === m ? "✅ " : ""}${p}</button>`).join("")}</div>`).join("") +
+        `<div class="card" style="text-align:center">${n < 5 ? `あと ${5 - n}つ えらぶと 作戦カードが できるよ` : `<div class="plan">${planHtml()}</div><button type="button" class="btn" id="pr">🖨 印刷して かべに はる</button><div style="font-size:12px;color:var(--sub);margin-top:6px">📓 自学ノート「家族の ながいき作戦」に そのまま 使えるよ</div>`}</div>`;
+      $("#view").innerHTML = h;
+      document.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { mine[b.dataset.k] = +b.dataset.m; store(); const y = window.scrollY; show(); window.scrollTo(0, y); });
+      const pr = $("#pr"); if (pr) pr.onclick = () => { $("#printarea").innerHTML = `<div class="plan">${planHtml()}</div>`; window.print(); };
+    } else {
+      h = quiz(STEP3, i3, null, `<div class="card"><div style="font-size:15px;font-weight:900;color:#9d174d">🌈 学問は みんな 同じ 形</div>医学も、天気の 学問も、町の くらしの 学問も、<b>知る → 調べる → 治す（解決する） → 予防する</b> の じゅんで こまりごとに 立ち向かう。そこに <b>癒す</b>（気持ちを 楽に する）が あると、人が 元気に なる。<br><span style="font-size:13px;color:var(--sub)">いま 学校で 習って いる 単元は、5つの どの しごとに 使えそう？</span><br><button type="button" class="btn sub" id="re3">もう一度</button></div>`);
+      $("#view").innerHTML = h;
+      bindQuiz(STEP3, i3, () => { i3++; show(); });
+      const r3 = $("#re3"); if (r3) r3.onclick = () => { i3 = 0; show(); };
+    }
+  }
+  function planHtml() {
+    return `<h2>🏠 家族の ながいき作戦</h2>` + J.map((j, k) => `<div class="row"><div>${j[0]} ${j[1]}</div><div>${PLAN[k][mine[k]] || "　"}</div></div>`).join("") + `<div style="font-size:12px;margin-top:8px;text-align:right">やった 日に ○：　月　火　水　木　金　土　日</div>`;
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { tab = +b.dataset.t; show(); });
+  show();
+}
+</script>
+</body>
+</html>
