@@ -1,6 +1,6 @@
 /* 📚 まなびの あしあと（2026-12-11、保護者「採用」）
    自学ノートと テストを 月ごとに 1行ずつ ならべて、あとから ふりかえれる ように する。
-   ・1行＝ ✨ できた こと ＋ 💡 コツ（子ども向けの ことば）。点数・おこづかいは 出さない（くらべない・点だけ 見ない）。
+   ・1行＝ ✨ できた こと ＋ 💡 コツ（子ども向けの ことば）＋ テストは 🎩 ワナ（wana {w:しかけの ことば, s:種明かし 1文, q:{q,a}}。2026-12-22〜）。点数・おこづかいは 出さない（くらべない・点だけ 見ない）。
    ・🧠 きょうの 思い出し：1日 1問だけ、5〜35日 前の 自分の 記録から 3択（書かせない・ごほうび なし）。
    ・🌱 つぎの 自学の たね：さいきんの 記録の「つづき」を 2〜3こ（自学ノートの ネタえらびからも ひらける）。
    ・入口は ☰メニュー・お父さんミッションの カード・自学ノートの ネタえらび。ホームには 何も ふやさない。
@@ -81,8 +81,10 @@
     { id: "t1217b", d: "2026-12-17", k: "t", t: "算数 2学期・中間の まとめ（文章題）", ok: "あまりの ある わり算・倍の 図・見積もり・□の 式が ○", tip: "「2こ と 3こ」の ように 数が 2つ ある ときは、1つずつ 式に して から つなぐ",
       q: { q: "12/17 算数：「140円の チョコを 2こ と 50円の ガムを 3こ」の 1つの 式は？", a: ["140×2＋50×3", "140＋50×3", "(140＋50)×5"] } },
     { id: "t1221a", d: "2026-12-21", k: "t", t: "理科 物の あたたまり方（知識）", ok: "あたたかい 空気は 上へ・絵の具の 動き・金ぞくは 近い じゅん が ○", tip: "「いちばん 先に」は「いちばん はやく」。熱した ところに しるしを つけて、近い じゅんに 番号",
+      wana: { w: "「いちばん 先に」の「先」", s: "出題者は「先」を ぼうの 先っぽ（はし）と 読む 子が いると 考えて、図の はしに 名前を つけて いた。「先に」＝「はやく」", q: { q: "12/21 理科の ワナ：「いちばん 先に あたたまるのは？」の「先に」と 同じ 意味は？", a: ["いちばん はやく", "いちばん はしっこで", "いちばん 前の ほうで"] } },
       q: { q: "12/21 理科：あたたまり方が 空気と にて いるのは？", a: ["水", "金ぞく", "どちらも にて いない"] } },
     { id: "t1221b", d: "2026-12-21", k: "t", t: "理科 物の あたたまり方（思考）", ok: "水の 色は 上から 変わる・水は 上から あたたまる が ○", tip: "「予想が 正しければ」は 予想の とおりに 考える。本当の 結果とは べつ",
+      wana: { w: "「予想が 正しければ」", s: "出題者は、知って いる 本当の 結果（上から）で 答えて しまう 子が いると 考えた。聞かれて いるのは「予想の とおりなら どう なる？」", q: { q: "12/21 理科の ワナ：「予想が 正しければ、どう 変わる？」で 考える ことは？", a: ["予想の とおりなら どう なるか", "本当の 実験の 結果は どうか", "自分が どう 思うか"] } },
       q: { q: "12/21 理科：「水も 金ぞくと 同じ」と いう 予想が 正しければ、色は どう 変わる？", a: ["熱した ところから 近い じゅんに", "上の 方から じゅんに", "下の 方から じゅんに"] }, tane: ["空気・水・金ぞくの あたたまり方を 表に して くらべる"] },
   ];
   window.ASHIATO_ITEMS = ITEMS;
@@ -129,22 +131,25 @@
     if (cur && cur.res) {
       var it = cur.item;
       return '<div style="background:' + (cur.res === 1 ? "#ecfdf5" : "#fff7ed") + ';border-radius:14px;padding:10px 12px;margin-top:8px">' +
-        '<div style="font-weight:900;color:' + (cur.res === 1 ? "#047857" : "#b45309") + '">' + (cur.res === 1 ? "⭕ おぼえてたね！" : "答えは「" + esc(it.q.a[0]) + "」") + '</div>' +
-        '<div style="font-size:13px;margin-top:4px">💡 ' + esc(it.tip) + '</div>' +
+        '<div style="font-weight:900;color:' + (cur.res === 1 ? "#047857" : "#b45309") + '">' + (cur.res === 1 ? "⭕ おぼえてたね！" : "答えは「" + esc(cur.q.a[0]) + "」") + '</div>' +
+        (cur.w ? '<div style="font-size:13px;margin-top:4px">🎩 ' + esc(it.wana.s) + '</div>' : '<div style="font-size:13px;margin-top:4px">💡 ' + esc(it.tip) + '</div>') +
         '<div style="font-size:11px;color:#7a6985;margin-top:4px">' + esc(it.d.slice(5).replace("-", "/")) + ' ' + (it.no ? "📓 No." + it.no + " " : "📝 ") + esc(it.t) + '</div></div>';
     }
     if (done) return '<div style="font-size:12px;color:#7a6985;margin-top:6px">🧠 きょうの 思い出しは おわり。また あした！</div>';
-    if (!cur) { var it2 = pickRecall(); if (!it2) return ""; cur = { item: it2, a: shuffle(it2.q.a) }; }
+    if (!cur) { var it2 = pickRecall(); if (!it2) return "";
+      // ★2026-12-22 🎩 ワナの 種明かし（保護者「両方採用」）：wana.q が ある テストは 1日おきに「ワナの ことば」の 問題に する
+      var useW = !!(it2.wana && it2.wana.q) && Math.floor(Date.parse(today()) / 86400000) % 2 === 1;
+      var qq = useW ? it2.wana.q : it2.q; cur = { item: it2, q: qq, w: useW, a: shuffle(qq.a) }; }
     return '<div style="background:#f0fdfa;border:2px solid #99f6e4;border-radius:14px;padding:10px 12px;margin-top:8px">' +
-      '<div style="font-size:12px;font-weight:900;color:#0f766e">🧠 きょうの 思い出し（1問だけ）</div>' +
-      '<div style="font-size:14px;font-weight:900;margin:4px 0 6px;line-height:1.5">' + esc(cur.item.q.q) + '</div>' +
+      '<div style="font-size:12px;font-weight:900;color:#0f766e">' + (cur.w ? "🎩 出題者の ワナ、見ぬける？（1問だけ）" : "🧠 きょうの 思い出し（1問だけ）") + '</div>' +
+      '<div style="font-size:14px;font-weight:900;margin:4px 0 6px;line-height:1.5">' + esc(cur.q.q) + '</div>' +
       cur.a.map(function (x, i) { return '<button style="' + BTN + 'display:block;width:100%;text-align:left;margin-top:6px;padding:9px 11px;background:#fff;border:2px solid #ccfbf1;color:#134e4a;font-size:13px" onclick="window.ashiatoAnswer(' + i + ')">' + esc(x) + '</button>'; }).join("") + '</div>';
   }
   window.ashiatoAnswer = function (i) {
     if (!cur || cur.res) return;
-    var ok = cur.a[i] === cur.item.q.a[0]; cur.res = ok ? 1 : 2;
+    var ok = cur.a[i] === cur.q.a[0]; cur.res = ok ? 1 : 2;
     var s = st(); if (s) { s.d = today(); s.log.push([today(), cur.item.id, ok ? 1 : 0]); while (s.log.length > 60) s.log.shift(); }
-    log("思い出し " + (ok ? "⭕" : "✕") + " " + cur.item.id + "（" + cur.item.t + "）");
+    log((cur.w ? "ワナ " : "思い出し ") + (ok ? "⭕" : "✕") + " " + cur.item.id + "（" + cur.item.t + "）");
     try { if (window.saveGame) window.saveGame(); } catch (e) {}
     window.openAshiato();
   };
@@ -160,7 +165,8 @@
           '<div style="font-size:12px;color:#7a6985">' + esc(x.d.slice(5).replace("-", "/")) + '　' + (x.k === "n" ? "📓 自学 No." + x.no : "📝 テスト") + '</div>' +
           '<div style="font-size:14px;font-weight:900;line-height:1.45">' + esc(x.t) + '</div>' +
           '<div style="font-size:12.5px;line-height:1.5">✨ ' + esc(x.ok) + '</div>' +
-          '<div style="font-size:12.5px;line-height:1.5;color:#0f766e">💡 ' + esc(x.tip) + '</div></div>';
+          '<div style="font-size:12.5px;line-height:1.5;color:#0f766e">💡 ' + esc(x.tip) + '</div>' +
+          (x.wana ? '<div style="font-size:12.5px;line-height:1.5;color:#7c3aed">🎩 ワナ：' + esc(x.wana.w) + '</div>' : '') + '</div>';
       }).join("");
       var label = Number(m.slice(5)) + "月（" + by[m].length + "こ）";
       return gi === 0 ? '<div style="margin-top:10px"><div style="font-weight:900;color:#6b21a8">🗓 ' + label + '</div>' + rows + '</div>'
