@@ -2,10 +2,10 @@
 //     到着の クイズ（q）と ワナ（w）は 算数・国語・理科・社会に ちらす（1県 3問・教科は 3つとも ちがう。算数は どの 県にも 1問。中部は 算数9・国語7・理科6・社会5）。受験で よく 出る「考え方」（単位を そろえる・条件を そろえる・きまり・つるかめ・つなぎ言葉）を、
 //     4年までの 知識と オリジナルの 数で。解説には 答えより 考え方を 1つ 書く。「なぜ ここで 特産？」は 旅カードの「もっと 知りたい」（y）に。
 // ★2026-12-26 🗾 日本一周ビンゴ（保護者：ミッション型ビンゴ → 毎週 新シール → 都道府県の 旅 → 特産物シールを 地図に →「予告編で 冬休みに 一度 お試し、その後 実用ルート」）
-//   1まい＝1つの 地方（3×3、1マス＝1つの 県）。学習ミッションが できた 県を ひらく → クイズ 3問 → 特産シール＋旅カード。
-//   ・はじめの 県は 自分で えらぶ。つぎからは ひらいた 県の「となり」（NB）だけ。1日 2マスまで。
-//   ・ミッションは ぜんぶの マスを 同時に 数える（アプリが たしかめられる ものだけ。自己申告は なし）。まん中は 3つの うち どれか。
-//   ・★1＝ひらいた／★2＝おなじ ことを need2 まで（シールが キラキラに。子どもには 前もって 書かない＝ないしょ）／★3＝🎩 ワナ問題（1日 1回）。
+//   1まい＝1つの 地方（3×3、1マス＝1つの 県）。県を おす → 旅クイズ 3問 → 特産シール＋旅カード。
+//   ・はじめの 県は 自分で えらぶ。つぎからは ひらいた 県の「となり」（NB）だけ。 1日 2県まで：1県目は いつでも、2県目は まなびプランが 終わったら（はじめの 2県は つづけて OK）。
+//   ・ミッション（MIS・CTR）は ★2 の おかわり だけに 使う。ひらいた あとの 分を 数える（アプリが たしかめられる ものだけ。自己申告は なし）。
+//   ・★1＝ひらいた／★2＝その 県の ミッション（シールが キラキラに。子どもには 前もって 書かない＝ないしょ）／★3＝🎩 ワナ問題（1日 1回）。
 //   ・ごほうびは シールだけ：1列で ふくろ 1つ、目的地（ルーレット）に 着いたら ふくろ 1つ、9マスで 地図が 金の わく。Q・pt・お金は なし。
 //   ・歴史は 読むだけ（クイズに しない）。まちがえても 先へ 進める。うまらなくても 何も 言わない。期間が すぎた カードも 地図から 見られる。
 //   ・期間中は シール帳の「1日 1つの ミッション」と 入れかえ（js/sticker-book.js missionHtml／mEvent）。PLAN に つぎの 地方が なければ もとの ミッションに もどる。
@@ -17,19 +17,19 @@
   "use strict";
   var DAY_MAX = 2, LAB_MS = 60000;
   var PLAN = [{ id: "chubu", from: "2026-12-26", to: "2027-01-10", trial: true }];
-  // ミッション：k＝数える もの、g＝★1、g2＝★2
+  // ミッション：k＝数える もの、g＝★2 に なる 数（ひらいた あとから 数える）
   var MIS = {
-    think: { i: "🧠", t: "じっくり 考えて、1回目で 当てる 5問", g: 5, g2: 10, u: "問" },
-    review: { i: "🔁", t: "ふくしゅうの ステージを 1つ さいごまで", g: 1, g2: 2, u: "つ" },
-    redo: { i: "🙈", t: "まちがえた 問題を「かくして もう一度」", g: 1, g2: 2, u: "回" },
-    subj: { i: "🎨", t: "ちがう 3教科の ステージを 1つずつ", g: 3, g2: 4, u: "教科" },
-    read: { i: "🎭", t: "4コマ・おはなし・読む ステージを 1つ", g: 1, g2: 2, u: "作品" },
-    lab: { i: "🧪", t: "ラボを 1つ、1分より 長く うごかす", g: 1, g2: 2, u: "日" },
-    tashi: { i: "🧮", t: "算数の あとの「たしかめ算」を 1問 当てる", g: 1, g2: 2, u: "問" },
-    plan: { i: "📅", t: "まなびプランを 3日 やりきる", g: 3, g2: 5, u: "日" }
+    think: { i: "🧠", t: "じっくり 考えて、1回目で 当てる 5問", g: 5, u: "問" },
+    review: { i: "🔁", t: "ふくしゅうの ステージを 1つ さいごまで", g: 1, u: "つ" },
+    redo: { i: "🙈", t: "まちがえた 問題を「かくして もう一度」", g: 1, u: "回" },
+    subj: { i: "🎨", t: "ちがう 3教科の ステージを 1つずつ", g: 3, u: "教科" },
+    read: { i: "🎭", t: "4コマ・おはなし・読む ステージを 1つ", g: 1, u: "作品" },
+    lab: { i: "🧪", t: "ラボを 1つ、1分より 長く うごかす", g: 1, u: "日" },
+    tashi: { i: "🧮", t: "算数の あとの「たしかめ算」を 1問 当てる", g: 1, u: "問" },
+    plan: { i: "📅", t: "まなびプランを 3日 やりきる", g: 3, u: "日" }
   };
   // まん中：3つの うち できた 数（えらぶ 画面は なし。2026-12-26 保護者「ルーレット前の 3つの 選択肢は 必要？」）
-  var CTR = { i: "⭐", t: "どれか 1つ：自学ノート 1題（写真で たしかめたら）・「かくして もう一度」3回・読む 作品 3つ", g: 1, g2: 2, u: "つ" };
+  var CTR = { i: "⭐", t: "どれか 1つ：自学ノート 1題（写真で たしかめたら）・「かくして もう一度」3回・読む 作品 3つ", g: 1, u: "つ" };
   // q: [問題, 正解, まちがい, まちがい, わけ]／w: [文, 本当か(1/0), わけ]
   var REG = {
     chubu: { n: "中部", cells: [
@@ -133,22 +133,26 @@
   }
   function cur() { var p = planNow(); return on() ? { id: p.id, pl: p, r: REG[p.id], c: card(p.id) } : null; }
   function mOf(x) { return x.m === "ctr" ? CTR : MIS[x.m]; }
-  function val(x, c) {
-    var k = x.m, p = c.p;
-    if (k === "ctr") return (noteN(c.s) >= 1 ? 1 : 0) + (redoN() - (c.b.redo || 0) >= 3 ? 1 : 0) + (readN(c.s) >= 3 ? 1 : 0);
-    if (k === "think" || k === "review") return p[k];
+  // ★2（おかわり）は ひらいた あとに やった 分だけ 数える：c.ob{県:ひらいた ときの 数}
+  function raw(k, c) {
+    var p = c.p; if (k === "think" || k === "review") return p[k];
     if (k === "subj") return p.sub.length; if (k === "lab") return p.lab.length; if (k === "plan") return p.plan.length;
-    if (k === "redo") return Math.max(0, redoN() - (c.b.redo || 0)); if (k === "tashi") return Math.max(0, tashiN() - (c.b.tashi || 0));
-    if (k === "read") return readN(c.s);
-    return 0;
+    return k === "redo" ? redoN() : k === "tashi" ? tashiN() : k === "read" ? readN(c.s) : 0;
   }
-  function done(x, c) { var m = mOf(x, c); return !!m && val(x, c) >= m.g; }
+  function mark(x, c) { if (!c.ob) c.ob = {}; if (x.m === "subj") c.p.sub = []; c.ob[x.p] = x.m === "ctr" ? [noteN(c.s), redoN(), readN(c.s)] : raw(x.m, c); }
+  function val(x, c) {
+    var o = (c.ob || {})[x.p];
+    if (x.m === "ctr") { o = o || [0, c.b.redo || 0, 0]; return (noteN(c.s) - o[0] >= 1 ? 1 : 0) + (redoN() - o[1] >= 3 ? 1 : 0) + (readN(c.s) - o[2] >= 3 ? 1 : 0); }
+    if (o == null) o = c.b[x.m] || 0;
+    return Math.max(0, raw(x.m, c) - o);
+  }
   function nOpen(c) { return Object.keys(c.o).length; }
   function near(u, x) { return !nOpen(u.c) || (u.r.NB[x.p] || []).some(function (q) { return u.c.o[q]; }); }
   function leftToday() { var t = T(); if (!t.d || t.d.d !== today()) t.d = { d: today(), n: 0 }; return Math.max(0, DAY_MAX - t.d.n); }
-  // よこくへん：はじめの 2県と、毎日の 1県目は ミッション なし（保護者「少し 遊べる ように」「次の 県 えらんで クイズ できなかった」）。目的地は さいしょには えらべない
-  function free1(u) { return !!u.pl.trial && (nOpen(u.c) < 2 || leftToday() === DAY_MAX); }
-  function canOpen(u, x) { return !!u.c.dest && !u.c.o[x.p] && (done(x, u.c) || free1(u)) && !(x.p === u.c.dest && !nOpen(u.c)) && near(u, x) && leftToday() > 0; }
+  // 1日の 1県目は いつでも、2県目は まなびプランが 終わったら（はじめの 2県は つづけて 行ける）。県ごとの ミッションは ★2 だけ（2026-12-26 保護者「まなびでも やっては いるからね」→「はい」）
+  function planOk() { try { return !!(window.tutorPlanDoneToday && window.tutorPlanDoneToday()); } catch (e) { return false; } }
+  function gate(u) { var l = leftToday(); return l > 0 && (nOpen(u.c) < 2 || l === DAY_MAX || planOk()); }
+  function canOpen(u, x) { return !!u.c.dest && !u.c.o[x.p] && !(x.p === u.c.dest && !nOpen(u.c)) && near(u, x) && gate(u); }
   function short(p) { return p.replace(/[県]$/, ""); }
 
   // ★2 の みはり・プランの 日
@@ -157,7 +161,7 @@
     var ch = false, t = today();
     try { if (window.tutorPlanDoneToday && window.tutorPlanDoneToday() && u.c.p.plan.indexOf(t) < 0) { u.c.p.plan.push(t); ch = true; } } catch (e) {}
     u.r.cells.forEach(function (x) {
-      var m = mOf(x, u.c); if (!u.c.o[x.p] || u.c.st[x.p] || !m || val(x, u.c) < m.g2) return;
+      var m = mOf(x, u.c); if (!u.c.o[x.p] || u.c.st[x.p] || !m || val(x, u.c) < m.g) return;
       u.c.st[x.p] = 2; ch = true;
       if (window.stickerGrantKira) window.stickerGrantKira(x.s);
       log("★2：" + x.p + "（" + m.t + " " + val(x, u.c) + m.u + "）"); toast("✨ あれ？ " + x.p + "の シールが 光ったよ！");
@@ -205,7 +209,6 @@
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:17px;font-weight:900;color:#0c4a6e">🗾 日本一周ビンゴ' + (u.pl.trial ? ' <span style="font-size:11px;background:#fde68a;color:#78350f;border-radius:999px;padding:2px 8px">よこくへん</span>' : '') + '</div>' +
       '<button type="button" data-tb="close" aria-label="とじる" style="' + BTN + 'width:44px;background:#e0f2fe;color:#0c4a6e;font-size:16px">✕</button></div>';
   }
-  function bar(v, g) { return '<div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + Math.min(100, Math.round(v / g * 100)) + '%;background:#0ea5e9"></div></div>'; }
 
   function setupView(u) {
     var h = head(u) + '<div style="font-size:14px;line-height:1.7;margin:6px 0"><b>' + u.r.n + '地方</b>の 9つの 県を 回ろう！ 県に 着くと 旅クイズが 3問。<b>特産シール</b>が もらえるよ。<br>まずは 旅の 目的地を 決めよう。とまった 県に 着いたら、シールの ふくろが もう 1つ！</div>' +
@@ -228,26 +231,23 @@
     if (!u.c.dest) return setupView(u);
     var c = u.c, left = leftToday(), n = nOpen(c);
     var grid = u.r.cells.map(function (x, i) {
-      var l = lv(c, x), ok = canOpen(u, x), rdy = !l && done(x, c), m = mOf(x, c), sel = ui.sel === i;
-      return '<button type="button" data-tb="cell" data-v="' + i + '" aria-label="' + x.p + (l ? " ひらいた" : ok ? " ひらける" : "") + '" style="' + BTN + 'position:relative;min-width:0;padding:6px 2px;min-height:104px;background:' + (l ? "#fff" : ok ? "#fef3c7" : "#e0f2fe") + ';border:3px solid ' + (sel ? "#db2777" : l ? "#38bdf8" : ok ? "#f59e0b" : "#bae6fd") + ';color:#0c4a6e">' +
+      var l = lv(c, x), ok = canOpen(u, x), sel = ui.sel === i;
+      return '<button type="button" data-tb="cell" data-v="' + i + '" aria-label="' + x.p + (l ? " ひらいた" : ok ? " 行ける" : "") + '" style="' + BTN + 'position:relative;min-width:0;padding:6px 2px;min-height:104px;background:' + (l ? "#fff" : ok ? "#fef3c7" : "#e0f2fe") + ';border:3px solid ' + (sel ? "#db2777" : l ? "#38bdf8" : ok ? "#f59e0b" : "#bae6fd") + ';color:#0c4a6e">' +
         (c.dest === x.p ? '<span style="position:absolute;left:4px;top:2px;font-size:14px">🎯</span>' : '') +
         '<span style="display:block;line-height:0;height:46px;' + (l ? "" : "filter:brightness(0);opacity:.2") + '">' + pic(x, 46, l) + '</span>' +
         '<span style="display:block;font-size:13px;margin-top:2px">' + x.p + '</span>' +
-        '<span style="display:block;font-size:11.5px;font-weight:800;color:#475569">' + (l ? stars(l) : ok ? '<b style="color:#b45309">ひらける！</b>' : rdy ? "✓ できた" : m.i + " " + Math.min(val(x, c), m.g) + "/" + m.g) + '</span></button>';
+        '<span style="display:block;font-size:11.5px;font-weight:800;color:#475569">' + (l ? stars(l) : ok ? '<b style="color:#b45309">行ける！</b>' : '&nbsp;') + '</span></button>';
     }).join("");
     var any = ready(u).length;
-    var info = c.clr ? '🎉 ' + u.r.n + '地方 クリア！ 地図が 金の わくに なったよ' : !left ? '今日の ぶんは おしまい。つづきは また 明日' : !n ? '好きな 県から はじめよう。きいろの 県を おしてね' : any ? 'きいろの 県へ 行けるよ（今日は あと ' + left + '県）' : '今日は あと 1県。青い 県を おすと、行くための ミッションが 見えるよ';
+    var info = c.clr ? '🎉 ' + u.r.n + '地方 クリア！ 地図が 金の わくに なったよ' : !left ? '今日の ぶんは おしまい。つづきは また 明日' : !n ? '好きな 県から はじめよう。きいろの 県を おしてね' : any ? 'きいろの 県へ 行けるよ' : 'まなびプランが 終わると、もう 1県 行けるよ';
     shell(head(u) + '<div style="font-size:12.5px;font-weight:800;color:#0369a1;margin:4px 0 8px">' + info + '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:18px;background:' + (c.clr ? "linear-gradient(135deg,#fbbf24,#fde68a,#f59e0b)" : "#bae6fd") + '">' + grid + '</div>' +
       '<div id="tabi-info">' + (ui.sel != null ? cellInfo(u, u.r.cells[ui.sel]) : '') + '</div>' +
       '<button type="button" data-tb="map" style="' + SUB + 'background:#e0f2fe;color:#0c4a6e">🗺 日本地図を 見る</button>');
   }
   function cellInfo(u, x) {
-    var c = u.c, m = mOf(x, c), v = val(x, c), h = '<div style="background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px"><div style="font-size:14px;font-weight:900">' + x.p + (canOpen(u, x) ? '' : 'へ 行くには') + '</div><div style="font-size:13.5px;line-height:1.6;margin-top:2px">' + m.i + ' ' + m.t + '</div>' + bar(v, m.g) + '<div style="font-size:12px;color:#475569;margin-top:2px">' + Math.min(v, m.g) + ' / ' + m.g + m.u + '</div>';
-    if (canOpen(u, x)) h += '<button type="button" data-tb="go" data-v="' + u.r.cells.indexOf(x) + '" style="' + MAIN + 'background:#b45309">🚃 ' + x.p + 'へ 行く</button>';
-    else if (x.p === c.dest && !nOpen(c)) h += '<div style="font-size:12.5px;font-weight:800;color:#b45309;margin-top:6px">ここは 目的地。ほかの 県から 出発しよう</div>';
-    else if (done(x, c)) h += '<div style="font-size:12.5px;font-weight:800;color:#b45309;margin-top:6px">' + (!near(u, x) ? 'ミッションは できて いるよ。となりの 県まで 進むと 行ける（' + (u.r.NB[x.p] || []).map(short).join("・") + '）' : '明日 ひらけるよ') + '</div>';
-    return h + '</div>';
+    var c = u.c, t = x.p === c.dest && !nOpen(c) ? 'ここは 目的地。ほかの 県から 出発しよう' : !near(u, x) ? 'となりの 県まで 進むと 行けるよ（' + (u.r.NB[x.p] || []).map(short).join("・") + '）' : leftToday() ? 'まなびプランが 終わると 行けるよ' : 'また 明日 行けるよ';
+    return '<div style="background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.6"><b>' + x.p + '</b>：' + t + '</div>';
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // ✏️ 算数の 旅クイズ：先に 紙に 書く 合図 → えらぶ。🔎 図で 考える（z）は 答えの 手前で 止める（2026-12-26 保護者「つるかめ算とか 紙が ないと わからない」）
@@ -295,26 +295,26 @@
   }
   function openCell(u, x) {
     var c = u.c; ui.q = null; if (!canOpen(u, x)) return main();
-    var got = (c.qz || {})[x.p] || [], okN = got.reduce(function (t, v) { return t + v; }, 0), gifts = ["🎀 特産シール「" + x.n + "」"], m = mOf(x), fr = !done(x, c);
-    c.o[x.p] = today(); T().d.n++;
+    var got = (c.qz || {})[x.p] || [], okN = got.reduce(function (t, v) { return t + v; }, 0), gifts = ["🎀 特産シール「" + x.n + "」"];
+    c.o[x.p] = today(); T().d.n++; mark(x, c);
     if (window.stickerGrantLimited) window.stickerGrantLimited(x.s);
     var pack = 0;
     if (c.dest === x.p) { pack++; gifts.push("🎯 目的地に とうちゃく！ ふくろ 1つ"); }
     LINES.forEach(function (l, li) { if (c.ln.indexOf(li) < 0 && l.every(function (i) { return c.o[u.r.cells[i].p]; })) { c.ln.push(li); pack++; gifts.push("🎊 ビンゴ！ ふくろ 1つ"); } });
     if (pack && window.stickerAddPacks) window.stickerAddPacks(pack, "日本一周ビンゴ");
     if (nOpen(c) === 9 && !c.clr) { c.clr = today(); gifts.push("🏆 " + u.r.n + "地方 クリア！ 地図が 金の わくに"); }
-    log("ひらいた " + nOpen(c) + "/9：" + x.p + "（" + (fr ? "ミッション なし" : m.t) + "）クイズ " + okN + "/" + x.qs.length + (pack ? " ふくろ+" + pack : "") + (c.clr === today() && nOpen(c) === 9 ? " 地方クリア" : ""));
+    log("ひらいた " + nOpen(c) + "/9：" + x.p + " クイズ " + okN + "/" + x.qs.length + (pack ? " ふくろ+" + pack : "") + (c.clr === today() && nOpen(c) === 9 ? " 地方クリア" : ""));
     save(); ui.sel = null; cardView(x, u.id, '<div style="background:#dcfce7;border-radius:14px;padding:8px 12px;font-size:15px;font-weight:900;margin-bottom:8px">' + x.p + ' クリア！ 旅クイズ ' + okN + ' / ' + x.qs.length + '</div>' +
       '<div style="font-size:14px;font-weight:900;line-height:1.8;margin-bottom:8px">' + gifts.map(function (g) { return g; }).join("<br>") + '</div>');
   }
   function cardView(x, id, top) {
     var r = REG[id], c = T().c[id], l = lv(c, x), m = mOf(x, c), i = r.cells.indexOf(x); ui = ui || {}; ui.card = [id, i];
     var row = function (ic, n, s) { return '<div style="border-top:1.5px dashed #bae6fd;padding:7px 0;font-size:14px;line-height:1.7"><b style="color:#0369a1">' + ic + ' ' + n + '</b><br>' + s + '</div>'; };
-    var more = l === 1 && m && on() ? 'もっと やりたい 人は、同じ ミッションを あと ' + Math.max(0, m.g2 - val(x, c)) + m.u + 'で ★2' : '';
+    var v = val(x, c), more = l === 1 && m && on() ? '⭐ ★2に したい 人は：' + m.i + ' ' + m.t + (v ? '（いま ' + v + '/' + m.g + '）' : '') : '';
     shell((top || '') + '<div style="background:#fff;border:3px solid #38bdf8;border-radius:18px;padding:12px"><div style="display:flex;align-items:center;gap:10px"><div style="line-height:0">' + pic(x, 72, l) + '</div><div><div style="font-size:12px;font-weight:900;color:#0369a1">旅カード ' + stars(l) + '</div><div style="font-size:19px;font-weight:900">' + x.p + '</div><div style="font-size:13px;font-weight:800">' + x.n + '</div></div></div>' +
       '<div style="margin-top:8px">' + row("🍎", "特産", x.a) + row("🗻", "土地", x.l) + row("🏯", "歴史", x.h) + '</div>' +
       (ui.more ? '<div style="background:#f0f9ff;border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.75">❓ <b>なぜ ここで？</b><br>' + x.y + '<br><br>🏯 <b>歴史</b><br>' + x.m2 + '</div>' : '<button type="button" data-tb="more" style="' + SUB + 'margin-top:0;background:#e0f2fe;color:#0c4a6e">📖 もっと 知りたい</button>') +
-      (l >= 2 ? trapHtml(x, c, l) : '') + (more ? '<div style="font-size:12px;color:#475569;margin-top:8px">' + more + '</div>' : '') + '</div>' +
+      (l >= 2 ? trapHtml(x, c, l) : '') + (more ? '<div style="font-size:13px;line-height:1.6;color:#475569;margin-top:8px">' + more + '</div>' : '') + '</div>' +
       '<button type="button" data-tb="' + (on() ? "main" : "map") + '" style="' + MAIN + '">地図に もどる</button>');
   }
   function trapHtml(x, c, l) {
@@ -348,8 +348,7 @@
     }
     if (!u) return;
     if (a === "spin") return spin();
-    if (a === "cell") { var y = u.r.cells[+v]; if (u.c.o[y.p]) { ui.more = 0; return cardView(y, u.id); } ui.sel = +v; main(); var f = document.getElementById("tabi-info"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest" }); return; }
-    if (a === "go") { var z = u.r.cells[+v]; if (canOpen(u, z)) quizView(u, z); return; }
+    if (a === "cell") { var y = u.r.cells[+v]; if (u.c.o[y.p]) { ui.more = 0; return cardView(y, u.id); } if (canOpen(u, y)) { ui.sel = null; return quizView(u, y); } ui.sel = +v; main(); var f = document.getElementById("tabi-info"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest" }); return; }
     if (ui.q && (a === "pen" || a === "fig" || a === "figstep")) { if (a === "pen") ui.q.pen = 1; else if (a === "fig") ui.q.fig = 1; else ui.q.n++; return quizDraw(u, u.r.cells[ui.q.i]); }
     if (a === "ans") return answer(+v);
     if (a === "nextq") { var nx = u.r.cells[+v]; return canOpen(u, nx) ? quizView(u, nx) : main(); }
@@ -364,7 +363,7 @@
     return u.c.clr ? u.r.n + "地方 クリア！" : nOpen(u.c) + " / 9県";
   }
   window.tabiBingoOn = on;
-  window.tabiBingoClearLine = function () { var u = cur(); if (!u || !u.c.dest) return ""; sync(); var r = ready(u); return r.length ? "🗾 " + r[0].p + "へ 行けるように なったよ！" : ""; };
+  window.tabiBingoClearLine = function () { var u = cur(); if (!u || !u.c.dest) return ""; sync(); var r = ready(u); if (!r.length || leftToday() !== 1 || nOpen(u.c) < 2 || u.c.nt === today()) return ""; u.c.nt = today(); return "🗾 日本一周ビンゴで、もう 1県 行けるように なったよ！"; };
   window.tabiBingoBox = function () {
     var u = cur(); if (!u) return ""; sync();
     return '<button type="button" onclick="window.openTabiBingo()" style="' + BTN + 'display:block;width:100%;text-align:left;margin-top:10px;padding:12px;background:linear-gradient(135deg,#e0f2fe,#fef3c7);border:2px solid #38bdf8;color:#0c4a6e"><span style="font-size:15px">🗾 日本一周ビンゴ</span><br><span style="font-size:13px">' + line(u) + '</span></button>';
