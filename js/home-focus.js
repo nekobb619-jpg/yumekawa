@@ -15,7 +15,7 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var KEEP_OUT = ["trip-card", "mazemaze-card"];            // 棚に 入れない カードの id（🚌 社会見学：日にちが 近い 準備）
+  var KEEP_OUT = ["trip-card", "mazemaze-card", "tabi-card"];            // 棚に 入れない カードの id（🚌 社会見学：日にちが 近い 準備）
   var ORDER = ["dailylab-card", "wb-card", "book-banner", "dailymission-banner"]; // 棚の 中の ならび。ここに ない ものは うしろ
   var LABEL = { "dailylab-card": "🧪 ラボ", "trip-card": "🚌 社会見学", "wb-card": "🗓 今週", "book-banner": "📖 おはなし", "dailymission-banner": "🧩 なぞとき" };
 

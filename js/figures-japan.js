@@ -250,5 +250,6 @@
   aichi.H = 206;
 
   T.japan = japan; T.aichi = aichi; T.terrain = terrain; T.scale = scale; T.compass8 = compass8;
+  window.JAPAN_TILES = PREF; // ★2026-12-26 js/tabi-bingo.js の 地図
   window.JAPAN_PREFS = PREF.map(function (p) { return p[0]; });
 })();

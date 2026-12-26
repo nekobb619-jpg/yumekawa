@@ -174,6 +174,16 @@
     ny_kagami: function () { return E(20, 31, 14, 4, "#d97706", "#92400e") + E(20, 25, 12, 6, W, "#d6d3d1", 1.4) + E(20, 17, 9, 5, W, "#d6d3d1", 1.4) + C(20, 10, 4.5, "#f97316", "#c2410c", 1.2) + PA("M20 6 q2 -3 4 -2", null, "#15803d", 1.8); },
     ny_tako: function () { return PA("M20 3 L34 15 L20 30 L6 15z", "#fef3c7", "#b45309", 1.6) + PA("M20 3 V30 M6 15 H34", null, "#b45309", 1) + C(20, 15, 4, "#ef4444") + PA("M20 30 Q16 33 20 35 Q24 37 20 39", null, "#ef4444", 1.6); },
     ny_daruma: function () { return E(20, 22, 14, 15, "#ef4444", "#991b1b", 0) + E(20, 18, 8, 7, "#fef3c7") + C(16.8, 17.5, 1.8, W, K, 1) + C(23.2, 17.5, 1.8, W, K, 1) + C(16.8, 17.5, .8, K) + PA("M17 21.5 Q20 23 23 21.5", null, K, 1.2) + PA("M13 30 Q20 34 27 30", null, G, 2); },
+    // ★2026-12-26 🗾 日本一周ビンゴの 特産シール（げんてい。js/tabi-bingo.js）
+    tb_kinpaku: function () { return '<rect x="7" y="9" width="24" height="24" rx="1.5" fill="#fef9c3" stroke="#a16207" stroke-width="1" transform="rotate(-8 19 21)"/>' + PA("M10 8 L33 11 Q31 20 33 30 L24 32 Q17 29 9 31 Q11 20 10 8z", G, "#b45309", 1.4) + PA("M14 13 L22 14 M14 18 Q20 16 28 19 M15 25 Q22 23 28 26", null, GL, 1.6) + SP(32, 8, 4, W) + SP(8, 33, 3, GL) + shine(16, 15); },
+    tb_tulip: function () { return PA("M20 20 V37", null, "#15803d", 2.6) + PA("M20 36 Q8 34 7 21 Q17 24 20 36z M20 36 Q32 34 33 21 Q23 24 20 36z", "#4ade80", "#15803d") + PA("M10 6 L15.5 10 L20 3 L24.5 10 L30 6 Q32 22 20 22 Q8 22 10 6z", "#fb7185", "#be123c", 1.5) + PA("M15.5 10 Q14 17 17 21 M24.5 10 Q26 17 23 21", null, "#be123c", 1.1) + shine(13.5, 12); },
+    tb_kome: function () { return PA("M6 21 Q8 8 20 7 Q32 8 34 21z", W, "#94a3b8", 1.5) + PA("M12 14 l1.6 1 M18 11 l1.8 .4 M24 13 l1.6 -.8 M16 17 l1.8 -.4 M23 18 l1.6 .8 M28 16 l1 1", null, "#cbd5e1", 1.6) + PA("M4 21 H36 Q35 34 25 35 H15 Q5 34 4 21z", "#ef4444", "#7f1d1d", 1.5) + PA("M7 26 Q20 30 33 26", null, "#fecaca", 1.6) + PA("M15 4 q-2 -2 0 -3.4 M21 4 q-2 -2 0 -3.4", null, "#94a3b8", 1.3); },
+    tb_megane: function () { return PA("M3 14 L1.5 11 M37 14 L38.5 11", null, "#7c2d12", 2.4) + '<rect x="3" y="13" width="15" height="13" rx="6" fill="#bae6fd" stroke="#9a3412" stroke-width="2.8"/><rect x="22" y="13" width="15" height="13" rx="6" fill="#bae6fd" stroke="#9a3412" stroke-width="2.8"/>' + PA("M18 18 Q20 15 22 18", null, "#9a3412", 2.6) + PA("M7 19 l3.5 -3 M26 19 l3.5 -3", null, W, 1.8) + SP(33, 31, 3, G) + SP(8, 7, 2.4, PLL); },
+    tb_washi: function () { return PA("M20 3 V8 M14 8 H26", null, K, 2) + E(20, 21, 12.5, 12.5, "#fff7ed", "#c2410c") + PA("M9.5 15 H30.5 M7.6 21 H32.4 M9.5 27 H30.5", null, "#fdba74", 1.3) + PA("M14 33.5 H26", null, K, 2.4) + PA("M20 34 V38", null, "#dc2626", 2) + PA("M20 15 q3 -3 4 0 q3 1 0 3 q0 4 -4 2 q-4 2 -4 -2 q-3 -2 0 -3 q1 -3 4 0z", "#f9a8d4", "#db2777", 1) + C(20, 17.6, 1.2, G); },
+    tb_lettuce: function () { return PA("M20 5 Q26 2 29 7 Q36 8 34 15 Q39 21 34 26 Q34 34 26 33 Q20 38 14 33 Q6 34 6 26 Q1 21 6 15 Q4 8 11 7 Q14 2 20 5z", "#86efac", "#15803d", 1.5) + PA("M20 11 Q26 8 28 14 Q32 20 27 25 Q22 31 15 27 Q9 23 11 16 Q14 9 20 11z", "#bbf7d0", "#22c55e", 1.3) + PA("M20 32 Q18 22 21 14 M20 26 Q14 23 12 18 M20 23 Q26 21 28 17", null, "#f0fdf4", 1.8) + shine(12, 11); },
+    tb_maneki: function () { return PA("M10 37 Q7 24 14 20 H26 Q33 24 30 37z", W, "#78716c", 1.4) + PA("M27 23 Q34 20 32 9 Q28 6 26.5 10 Q28 16 25 21z", W, "#78716c", 1.4) + PA("M10 11 L10 2.5 L16 6z M27 11 L27 2.5 L21 6z", W, "#78716c", 1.3) + PA("M11 9 L11.4 5 L14 7z M26 9 L25.6 5 L23 7z", PKL) + E(18.5, 13.5, 10, 8.6, W, "#78716c") + PA("M20 5.2 Q26 5 28 11 Q23 11 20 5.2z", "#f59e0b") + PA("M14.5 12.5 q1.4 -1.6 2.8 0 M20.5 12.5 q1.4 -1.6 2.8 0", null, K, 1.4) + PA("M17.6 15.4 h2.4 l-1.2 1.3z", PK) + PA("M16 18 q1.4 1.2 2.8 -.4 q1.4 1.6 2.8 .4", null, K, 1) + PA("M12 22 Q19 25.6 26 22", null, "#dc2626", 2.4) + C(19, 24.6, 1.9, G, "#b45309", 1) + E(18.5, 31, 4.6, 5.6, G, "#b45309") + PA("M18.5 27.8 V34", null, "#b45309", 1.3); },
+    tb_ocha: function () { return PA("M9 14 H29 L27 33 Q26.6 36 23 36 H15 Q11.4 36 11 33z", "#0e7490", "#164e63", 1.5) + E(19, 14, 10, 3.6, "#a3e635", "#164e63") + PA("M11 22 Q19 25 28 22", null, "#a5f3fc", 1.6) + PA("M15 8 q-2 -2.4 0 -5 M21 8 q-2 -2.4 0 -5", null, "#94a3b8", 1.5) + PA("M28 11 Q27 3 36 3 Q37 11 28 11z M29 12 Q36 10 39 17 Q31 19 29 12z", "#4ade80", "#15803d", 1.2) + PA("M28.5 11 L34 5 M29.5 12.5 L36 15.5", null, "#15803d", .9); },
+    tb_budou: function () { var o = PA("M20 9 Q20 4 25 2", null, "#78350f", 2.4) + PA("M20 8 Q10 1 6 8 Q9 13 19 10z", "#4ade80", "#15803d", 1.2); [[11, 14], [20, 14], [29, 14], [15.5, 21], [24.5, 21], [20, 28], [12, 21.5], [28, 21.5], [16, 28], [24, 28], [20, 34]].forEach(function (p) { o += C(p[0], p[1], 5, "#8b5cf6", "#5b21b6", 1.1) + C(p[0] - 1.6, p[1] - 1.7, 1.1, "#ddd6fe"); }); return o; },
     ny_hinode: function () { return PA("M0 30 Q10 22 20 26 Q30 30 40 22 V40 H0z", "#60a5fa") + C(20, 24, 9, "#f97316") + PA("M20 9 v-5 M9 13 l-3 -3 M31 13 l3 -3 M5 22 h-4 M35 22 h4", null, "#f59e0b", 2) + PA("M0 30 Q10 22 20 26 Q30 30 40 22 V40 H0z", "rgba(59,130,246,.85)"); },
     qs_hatena: function () { return '<rect x="5" y="5" width="30" height="30" rx="8" fill="#ede9fe" stroke="' + P + '" stroke-width="2"/><text x="20" y="29" font-size="22" font-weight="900" text-anchor="middle" fill="' + P + '" font-family="\'Zen Maru Gothic\',sans-serif">？</text>' + SP(33, 6, 2.4, PK); },
     rainbow_ar: function () { return PA("M2.5 24 A17.5 17.5 0 0 1 37.5 24", null, PK, 1.8) + PA("M4.3 24 A15.7 15.7 0 0 1 35.7 24", null, G, 1.8) + PA("M2.5 24 A17.5 17.5 0 0 0 37.5 24", null, PL, 1.8) + PA("M4.3 24 A15.7 15.7 0 0 0 35.7 24", null, "#7dd3fc", 1.8) + SP(20, 4, 3, W) + SP(4, 9, 2.6, G) + SP(36, 9, 2.6, G) + SP(5, 36, 2.4, PK) + SP(35, 36, 2.4, PL); }
@@ -201,7 +211,9 @@
     hw_kabocha: ["かぼちゃ ランタン", 1], hw_obake: ["おばけちゃん", 1], hw_koumori: ["こうもり", 2], hw_ame: ["ハロウィンの あめ", 1], hw_majoneko: ["まじょの くろねこ", 3], hw_yoru: ["ハロウィンの 夜", 4],
     wt_yukidaruma: ["ゆきだるま", 1], wt_tree: ["キラキラの 木", 2], wt_present: ["プレゼント", 1], wt_tebukuro: ["てぶくろ", 1],
     ny_kagami: ["かがみもち", 1], ny_tako: ["たこあげ", 2], ny_daruma: ["だるま", 2], ny_hinode: ["はつひので", 3],
-    kp_moon: ["つきよの クロぽん", 4], kp_majo: ["まほうつかい クロぽん", 4], kp_angel: ["てんしの クロぽん", 4], kp_king: ["おうさまの クロぽん", 4]
+    kp_moon: ["つきよの クロぽん", 4], kp_majo: ["まほうつかい クロぽん", 4], kp_angel: ["てんしの クロぽん", 4], kp_king: ["おうさまの クロぽん", 4],
+    tb_kinpaku: ["石川の 金ぱく", 3], tb_tulip: ["富山の チューリップ", 3], tb_kome: ["新潟の お米", 3], tb_megane: ["福井の めがね", 3], tb_washi: ["岐阜の 和紙 ちょうちん", 3],
+    tb_lettuce: ["長野の レタス", 3], tb_maneki: ["愛知の まねきねこ", 3], tb_ocha: ["静岡の お茶", 3], tb_budou: ["山梨の ぶどう", 3]
   };
   // げんてい シール（ふくろ・券・ミッションからは 出ない）
   // ★2026-10-30（保護者：季節の イベント）季節の シール。期間（MM-DD）の 間だけ ふくろから 出る（SEASON_RATE の かくりつ）。期間の 外は 出ない（券でも えらべない）
@@ -218,6 +230,7 @@
   function offSeason(id) { var z = SEASON_OF[id]; return !!z && !inSeason(z); }
   window.stickerSeasonNow = function () { var z = seasonNow(); return z ? { id: z.id, n: z.n, icon: z.icon, to: z.to } : null; };
   var LIMITED = { kp_moon: "🐱 なかよし度 25", kp_majo: "🐱 なかよし度 50", kp_angel: "🐱 なかよし度 75", kp_king: "🐱 なかよし度 100" };
+  Object.keys(NAMES).forEach(function (id) { if (id.indexOf("tb_") === 0) LIMITED[id] = "🗾 日本一周ビンゴ"; }); // ★2026-12-26
   // ★2026-10-22 問題シール：はてな シールを はって もんだいに 正解すると キラキラに かわる
   function qsKiraSvg(px) { return '<svg viewBox="0 0 40 40" width="' + px + '" height="' + px + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="キラキラ はてな"><rect x="5" y="5" width="30" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="20" y="29" font-size="22" font-weight="900" text-anchor="middle" fill="#d97706" font-family="\'Zen Maru Gothic\',sans-serif">！</text>' + SP(6, 6, 3.4, G) + SP(34, 7, 2.6, PK) + SP(34, 34, 3, PL) + SP(5, 33, 2.2, G) + '</svg>'; }
   // ★2026-10-22（保護者：シール集めの 楽しさを 問題に）教科シリーズ：その 教科の ステージで もらった ふくろから 出やすい
@@ -528,7 +541,7 @@
   // ステージ クリアの メッセージ用（index.html）。この ステージで あつめた かけらと、つぎの ふくろまでの のこり
   window.stickerShardSummary = function () {
     var got = shardSession; shardSession = 0;
-    try { var d = shardData(), mo = mission(); return { got: got, left: SHARD_PACK - d.stickerShards, dayFull: d.stickerShardDay.n >= dayCap(), m: { t: mo.def.t, p: mo.m.p, goal: mo.def.goal, done: !!mo.m.done, got: !!mo.m.got } }; } catch (e) { return { got: got, left: 0, dayFull: false }; }
+    try { var d = shardData(), mo = mission(); return { got: got, left: SHARD_PACK - d.stickerShards, dayFull: d.stickerShardDay.n >= dayCap(), m: tabiOn() ? null : { t: mo.def.t, p: mo.m.p, goal: mo.def.goal, done: !!mo.m.done, got: !!mo.m.got } }; } catch (e) { return { got: got, left: 0, dayFull: false }; }
   };
   window.stickerShardReset = function () { shardSession = 0; };
 
@@ -633,7 +646,7 @@
     var m = maskUrl(id), sz = px ? "width:" + px + "px;height:" + px + "px;" : "";
     return '<span class="stk-kira" style="' + sz + '">' + inner + '<span class="sh" style="-webkit-mask-image:' + m + ';mask-image:' + m + '"></span><i class="tw a">✦</i><i class="tw b">✦</i><i class="tw c">✧</i></span>';
   }
-  window.stickerKiraWrap = function (id, px) { return BY[id] ? kiraWrap(id, svg(id, px || 40), px || 40) : ""; };
+  window.stickerKiraWrap = function (id, px) { ensureCss(); return BY[id] ? kiraWrap(id, svg(id, px || 40), px || 40) : ""; };
   function ensureCss() { if (!document.getElementById("stk-css")) { var st = document.createElement("style"); st.id = "stk-css"; st.textContent = CSS; document.head.appendChild(st); } }
   function kiraCraft(id) {
     var s = BY[id], d = ensure(); if (!s || s.id === "qs_hatena" || LIMITED[id]) return;
@@ -834,14 +847,17 @@
     return { m: m, def: def };
   }
   function mEvent(key, v) {
+    if (tabiOn()) { try { window.tabiBingoEvent(key, v); } catch (e) {} return; } // ★2026-12-26 日本一周ビンゴの 期間は ビンゴだけ 数える
     try {
       var o = mission(), m = o.m, def = o.def; if (def.key !== key || m.done) return;
       if (key === "subj") { if (!v || m.sub.indexOf(v) >= 0) return; m.sub.push(v); m.p = m.sub.length; } else m.p += (v || 1);
       if (m.p >= def.goal) { m.p = def.goal; m.done = 1; log("🎯 ミッション たっせい：" + def.t); toast("🎯 ミッション たっせい！「あつめる」で ごほうびを うけとろう"); }
     } catch (e) {}
   }
+  function tabiOn() { try { return !!(window.tabiBingoOn && window.tabiBingoOn()); } catch (e) { return false; } }
   function missionHtml() {
     var o = mission(), m = o.m, def = o.def;
+    if (tabiOn() && !(m.done && !m.got)) return window.tabiBingoBox(); // うけとって いない ごほうびが ある 日は 先に それを 出す
     return '<div style="background:linear-gradient(135deg,#fdf4ff,#ede9fe);border:2px solid #f0abfc;border-radius:16px;padding:10px 12px;margin-top:10px">' +
       '<div style="font-size:13px;font-weight:900;color:#a21caf">🎯 今日の シール帳ミッション</div>' +
       '<div style="font-size:14px;font-weight:900;color:#3b2f52;margin:3px 0">' + def.t + '（' + m.p + '／' + def.goal + '）</div>' +
@@ -1281,8 +1297,11 @@
   // ★2026-10-30：げんてい シール（クロぽんの へんしん）を わたす。もう もって いれば 何も しない。返り値＝あたらしく もらえたか
   window.stickerGrantLimited = function (id) {
     if (!LIMITED[id] || !window.saveData) return false; var d = ensure();
-    if (d.stickers[id] > 0) return false; d.stickers[id] = 1; save(); log("🐱 げんてい シール：" + BY[id].name); return true;
+    if (d.stickers[id] > 0) return false; d.stickers[id] = 1; save(); log((id.indexOf("tb_") === 0 ? "🗾" : "🐱") + " げんてい シール：" + BY[id].name); return true;
   };
+  // ★2026-12-26 日本一周ビンゴ：キラキラの 特産シール（1まいだけ）・ふくろ
+  window.stickerGrantKira = function (id) { if (!BY[id] || !window.saveData || kOwned(id) > 0) return false; ensure().stickerKira[id] = 1; return true; };
+  window.stickerAddPacks = function (n, why) { if (!window.saveData || !(n > 0)) return; var d = ensure(); for (var i = 0; i < n; i++) { d.stickerPacks += 1; addTag(""); } log("ふくろ +" + n + "（" + why + "） 所持" + d.stickerPacks); };
   window.stickerSvg = svg;
   window.STICKERS = { list: LIST, svg: svg, installWear: installWear, evoSvg: function (xid, px) { return trSvg("ev_" + xid, px || 40); } };
 })();

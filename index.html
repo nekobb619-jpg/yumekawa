@@ -1541,7 +1541,7 @@ window.MASTER_DAILY_Q_CAP = 20;
 //   ・まなびプランに ときどき「🏆 マスターチェック」。ざんねん 1回目＝はく奪の 危機、2回 つづけて ざんねん＝はく奪（ごうかく 4回に もどる）。
 //     ふくしゅうで ごうかく すれば 返り咲き（+30Q は 1つの ステージで 1回だけ なので 出ない）。
 // ★2026-11-07（保護者）りさ（保護者）は ふくしゅう ごうかく制・マスターチェック・探検隊の プラン条件の 対象外
-window.STUDY_RULE_OFF = { "りさ": { reviewPass: true, masterCheck: true, expeditionGate: true, qDayCap: true, homeFocus: true, readGuard: true , kotobaTantei: true, redo: true } }; // ★2026-11-12 homeFocus（js/home-focus.js）・readGuard（js/read-guard.js）
+window.STUDY_RULE_OFF = { "りさ": { reviewPass: true, masterCheck: true, expeditionGate: true, qDayCap: true, homeFocus: true, readGuard: true , kotobaTantei: true, redo: true, tabiBingo: true } }; // ★2026-11-12 homeFocus（js/home-focus.js）・readGuard（js/read-guard.js）
 window.studyRuleOff = function (feature) { const r = window.STUDY_RULE_OFF[window.playerId]; return !!(r && r[feature]); };
 window.REVIEW_PASS_RATE = 0.8;
 // ★2026-11-07（保護者：問題は いくらでも といて いい。Q は 1日 120 ぐらいを 目安）
@@ -3447,7 +3447,7 @@ window.SAVE_EXT_SUFFIX = "__ext";
 window.SAVE_EXT_FIELDS = ["kotoba", "kotobaStar", "speedRev", "answerDaily", "answerLogs", "aiGeneratedQuizzes", "fastMasteredQids", "detectiveSeenIds", "clearedQuestionQids", "yokattaLog", "whyLog",
   // ★2026-12-03 りおの 本体行が 50,000字に とどき SAVE が 失敗（11/30 朝から 止まって いた）→ 本体行を 軽く する ため ext行へ。
   //   ほかの 子の 行を 読む 機能（sozo・シール・サバイバル・ほごしゃレポート）が 使わない もの だけ。移した 直後は ext行に まだ 無いので、本体行の 値が そのまま 使われる（loadExtSaveData は ext に ある ときだけ 上書き）。
-  "islandBuildLog", "stageQuestionCounts", "thinkBonusLog", "battleHistory", "lastContentRefreshLoopCount", "knowledgeCards", "masterCheck", "reviewDates", "ashiato", "read300", "planFit", "mazemaze", "itsuyaru", "gyakusan", "tashikame"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
+  "islandBuildLog", "stageQuestionCounts", "thinkBonusLog", "battleHistory", "lastContentRefreshLoopCount", "knowledgeCards", "masterCheck", "reviewDates", "ashiato", "read300", "planFit", "mazemaze", "itsuyaru", "gyakusan", "tashikame", "tabi"]; // ★2026-10-03：yokattaLog（よかった帳）は ext行へ。子どもが 書いた 文なので trim の 対象には 入れない
 window.SAVE_SAFE_LIMIT = 42000; // 1セル50,000文字制限に対して余白を持たせた、1行あたりの上限
 window.saveExtLoadedFor = null;
 // ★2026-09-23追加：「削っても実害が小さい＝履歴・分析用・再生成可能なデータ」だけを優先度順に、
@@ -6992,6 +6992,7 @@ window.exitToMainMenu = function() {
     if (window.thinkClearCount > 0) msg += `\n🧠 じっくり 考えて 正解：${window.thinkClearCount}問！ 考えた ぶんだけ 力に なるよ\n`;
     // ★2026-10-22：🧩 シールの かけら（js/sticker-book.js）
     if (window.stickerShardSummary) { const shs = window.stickerShardSummary(); if (shs.got > 0) msg += `🧩 シールの かけら +${shs.got}こ${shs.dayFull ? "（今日の ぶんは いっぱい！）" : `（あと ${shs.left}こで ふくろ）`}\n`; if (shs.m && !shs.m.got) msg += `🎯 今日の ミッション「${shs.m.t}」 ${shs.m.p}/${shs.m.goal}${shs.m.done ? " たっせい！ シール帳で うけとろう" : ""}\n`; }
+    if (window.tabiBingoClearLine) { try { const tb = window.tabiBingoClearLine(); if (tb) msg += tb + "\n"; } catch (e) {} } // ★2026-12-26 🗾 日本一周ビンゴ（js/tabi-bingo.js）
     msg += `\n合計【 ${earnedQ}Q 】を金庫にチャージしました！${dropMsg}`;
     if (window.kcardMessage) msg += window.kcardMessage(kcardResult, (window.currentStage && window.currentStage.name) || "");
 
@@ -7178,6 +7179,7 @@ window.initQAMode();
 <script src="./js/luck-day.js"></script>
 <script src="./js/expedition-art.js"></script>
 <script src="./js/evolved-treasure.js"></script>
+<script src="./js/tabi-bingo.js"></script>
 <script src="./js/home-focus.js"></script>
 <script src="./js/read-guard.js"></script>
 <script src="./js/kotoba-tantei.js"></script>
