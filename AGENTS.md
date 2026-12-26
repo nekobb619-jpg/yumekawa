@@ -491,3 +491,4 @@
 - 🔁 `js/tashikame.js` たしかめ算：算数（わり算・がい数・小数・式と計算・面積 など MATH_RE）の ふつうの ステージ クリア後、askWhyAfterClear を つつんで 1日 2回まで。ひき算（答え＋ひいた数）・わり算（わる数×商＋あまり）は ① 式を えらぶ → ② 計算した 数が もとに もどる？ → 合ってる／まちがい（40% は わざと まちがえた 答え）。がい算は「だいたい いくつ？」（両方 まるめる）。とじた あとで もとの askWhyAfterClear（名札・なるほど）を よぶ。ごほうび なし。saveData.tashikame {s:{sub/div/est（_ng＝まちがい答え）:[出た,正解]}, d, n}、LOG「🔁たしかめ算」。
 - 対象外キー（STUDY_RULE_OFF）：mazemaze・gyakusan・tashikame。NEWS 2026.12.24.1。SAVE_EXT_FIELDS に mazemaze・itsuyaru・gyakusan・tashikame。
 - たしかめ（Playwright・GAS モック・テストくん）：カード 表示／15問 通して 記録と LOG／はしご 4段 → 1行に 今日／いつやる 2日 えらんで 保存 → 1行に「朝に やる」／たしかめ算 → とじると もとの 処理が 1回 よばれる。
+- 2026-12-26 保護者：過疎・過密など 習って いない 漢字が 問題に ある → 過疎（かそ）・過疎化（かそか）・過密（かみつ）と よみを つけた（fuehe・mazemaze・ai-check・nitekotoba・ashiato・jigaku-note）。しらべ：教育漢字 1〜4年（2020年の 県名 20字を ふくむ）いがいの 字が q・a・hint に ある 問題は 1409問中 589問（垂直・磁石・浄水場 など 4年で 習う 用語も ふくむ）。全体の ふりがなは 保護者と 相談中。
