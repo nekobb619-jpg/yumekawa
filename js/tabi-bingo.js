@@ -10,6 +10,7 @@
 //   ・歴史は 読むだけ（クイズに しない）。まちがえても 先へ 進める。うまらなくても 何も 言わない。期間が すぎた カードも 地図から 見られる。
 //   ・期間中は シール帳の「1日 1つの ミッション」と 入れかえ（js/sticker-book.js missionHtml／mEvent）。PLAN に つぎの 地方が なければ もとの ミッションに もどる。
 //   ・地方を 足す とき：REG に 9マス（cells）と となり（NB）、sticker-book.js の ART／NAMES／LIMITED に tb_*、PLAN に 期間。内容は 県・市・国の 公式の ページで たしかめて から。
+//   ✏️ 算数の 旅クイズ（z＝turu/oru/tani）：紙に 書く 合図 → えらぶ、🔎 図で 考える は 答えの 手前まで。使っても へらない。c.fz{県:[図を 見た,⭕]}。算数の マスを 足す ときは z と figHtml も。
 //   saveData.tabi { c:{地方:{s:日, ctr:"note"|"redo"|"read", dest:県, o:{県:日}, st:{県:2|3}, tw:{県:日}, ln:[列], clr:日, p:{think,review,sub[],lab[],plan[]}, b:{redo,tashi}}}, d:{d,n} }（ext行）。LOG「🗾日本一周ビンゴ」。
 //   対象外：STUDY_RULE_OFF の tabiBingo。
 (function () {
@@ -35,7 +36,7 @@
   // q: [問題, 正解, まちがい, まちがい, わけ]／w: [文, 本当か(1/0), わけ]
   var REG = {
     chubu: { n: "中部", cells: [
-      { p: "石川県", s: "tb_kinpaku", m: "tashi", n: "金ぱく", a: "金を とても うすく のばした 金ぱく。日本の 金ぱくの ほとんどが 金沢市（かなざわし）で 作られる。",
+      { p: "石川県", z: "tani", s: "tb_kinpaku", m: "tashi", n: "金ぱく", a: "金を とても うすく のばした 金ぱく。日本の 金ぱくの ほとんどが 金沢市（かなざわし）で 作られる。",
         l: "雪や 雨の 日が 多く、空気が しめって いる。", h: "加賀（かが）の 前田家（まえだけ）の 町として さかえた。兼六園（けんろくえん）は その 庭。",
         m2: "前田家は、戦いの 強さよりも、焼き物や そめ物などの 文化に 力を 入れたと 言われて いる。だから 石川県には 美しい 手作りの 品が 今も たくさん ある。",
         y: "金ぱく作りに、雨や 雪の 多い 石川県が 向いて いたのは なぜ → 空気が しめって いて、静電気が 起きにくい。金ぱくは とても うすいので、静電気が 起きると くっついて しまう。しめった 空気が 役に 立ったんだ。", sub: "算数",
@@ -59,13 +60,13 @@
         y: "福井県で めがね作りが 始まったのは なぜ → 雪の 多い 冬にも できる 仕事が ほしかったから。雪の 多い 冬は、田畑の 仕事が できない。そこで 明治（めいじ）時代に、大阪から 職人（しょくにん）を よんで 始めた。", sub: "理科",
         q: ["寒い 外から あたたかい 部屋に 入ると、めがねが 白く くもった。この 白い ものは、どこから 来た？", "部屋の 空気の 中に あった 水じょう気", "外で めがねに ついた 小さな 雪の つぶ", "めがねの ガラスの 中に あった 水", "目に 見えない 水じょう気が、つめたい めがねに ふれて ひやされ、小さな 水の つぶに なったんだ。冬の まどと 同じだね。"],
         w: ["くもった めがねが かわくと、水は 消えて、どこにも なくなる。", 0, "見えなく なった だけ。水じょう気に なって、空気の 中に もどったんだ。水は すがたを かえて めぐって いるよ。"] },
-      { p: "岐阜県", s: "tb_washi", m: "ctr", n: "美濃和紙（みのわし）", a: "1300年も 続く 手作りの 紙。うすくて じょうぶで、しょうじや ちょうちんに 使われる。",
+      { p: "岐阜県", z: "oru", s: "tb_washi", m: "ctr", n: "美濃和紙（みのわし）", a: "1300年も 続く 手作りの 紙。うすくて じょうぶで、しょうじや ちょうちんに 使われる。",
         l: "海の ない 県。長良川（ながらがわ）など、きれいな 川が 流れる。", h: "関ヶ原（せきがはら）の 戦い。1600年に 日本中の 大名が 東と 西に 分かれて 戦った。",
         m2: "関ヶ原は 山に はさまれた、東と 西を つなぐ 道の 通り道。勝った 徳川家康（とくがわ いえやす）は、このあと 江戸（えど）に 幕府（ばくふ）を 開いた。",
         y: "美濃和紙（みのわし）を 作るのに、きれいな 川が 大切なのは なぜ → 紙を 作る とき、水を たくさん 使うから。木の 皮を あらったり、水の 中で せんいを すくったり。和紙作りは、はじめから 終わりまで 水を 使う。", sub: "算数",
         q: ["紙を 半分に 折る ことを、5回 くり返した。ぜんぶ 広げると、折り目で いくつの 部分に 分かれて いる？", "32", "10", "25", "1回で 2つ、2回で 4つ、3回で 8つ…と、折る たびに 2倍に なる。小さい 数で ためして、きまりを 見つけよう。"],
         w: ["「紙一重（かみひとえ）の 差で 勝った」は、「大きな 差を つけて 勝った」と いう 意味。", 0, "紙 1まい分の あつさしか ない ほどの、とても 小さな 差の こと。「もう 少しで 負けて いた」と いう ことだね。"] },
-      { p: "長野県", s: "tb_lettuce", m: "subj", n: "レタス", a: "夏に とれる レタスは、長野県の ものが いちばん 多い。川上村（かわかみむら）などの 高原で 育てる。",
+      { p: "長野県", z: "turu", s: "tb_lettuce", m: "subj", n: "レタス", a: "夏に とれる レタスは、長野県の ものが いちばん 多い。川上村（かわかみむら）などの 高原で 育てる。",
         l: "高い 山に かこまれた、海の ない 県。となり合う 県の 数は 8つで 日本一。", h: "川中島（かわなかじま）の 戦い。武田信玄（たけだ しんげん）と 上杉謙信（うえすぎ けんしん）が 何度も 戦った。",
         m2: "信玄（しんげん）は 今の 山梨県、謙信（けんしん）は 今の 新潟県の 大名。2人の 国の 間に あったのが 長野県。地図で 3つの 県を さがして みよう。",
         y: "暑さに 弱い レタスを、長野県で 夏に 作れるのは なぜ → 土地が 高くて、夏でも すずしいから。高い 土地ほど 気温は ひくい。ほかの 産地で 作りにくい 夏に 出せるのが 強みだね。", sub: "算数",
@@ -238,14 +239,41 @@
     return h + '</div>';
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // ✏️ 算数の 旅クイズ：先に 紙に 書く 合図 → えらぶ。🔎 図で 考える（z）は 答えの 手前で 止める（2026-12-26 保護者「つるかめ算とか 紙が ないと わからない」）
   function quizView(u, x) {
-    ui.q = { i: u.r.cells.indexOf(x), o: shuffle([x.q[1], x.q[2], x.q[3]]) };
-    shell('<div style="font-size:13px;font-weight:900;color:#0369a1">🚃 ' + x.p + 'に 着いた！ 旅クイズ（' + x.sub + '）</div><div style="text-align:center;margin:8px 0">' + pic(x, 84, 1) + '<div style="font-size:15px;font-weight:900">' + x.n + '</div></div>' +
-      '<div style="font-size:16px;font-weight:900;line-height:1.6">' + x.q[0] + '</div>' +
-      ui.q.o.map(function (o, k) { return '<button type="button" data-tb="ans" data-v="' + k + '" style="' + BTN + 'display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;background:#fff;border:2px solid #7dd3fc;color:#0c4a6e;font-size:15px;line-height:1.5">' + o + '</button>'; }).join(""));
+    ui.q = { i: u.r.cells.indexOf(x), o: shuffle([x.q[1], x.q[2], x.q[3]]), pen: x.sub === "算数" ? 0 : 1, fig: 0, n: 0 }; quizDraw(u, x);
+  }
+  function quizDraw(u, x) {
+    var q = ui.q;
+    shell('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:13px;font-weight:900;color:#0369a1">🚃 ' + x.p + 'に 着いた！ 旅クイズ（' + x.sub + '）</div><button type="button" data-tb="main" aria-label="あとで とく" style="' + BTN + 'min-width:76px;background:#e0f2fe;color:#0c4a6e;font-size:12.5px">あとで</button></div>' +
+      (q.fig ? '' : '<div style="text-align:center;margin:8px 0">' + pic(x, 84, 1) + '<div style="font-size:15px;font-weight:900">' + x.n + '</div></div>') +
+      '<div style="font-size:16px;font-weight:900;line-height:1.6;margin-top:6px">' + x.q[0] + '</div>' +
+      (q.fig ? figHtml(x.z, q.n) : x.z ? '<button type="button" data-tb="fig" style="' + SUB + 'background:#e0f2fe;color:#0c4a6e">🔎 図で 考える</button>' : '') +
+      (q.pen ? q.o.map(function (o, k) { return '<button type="button" data-tb="ans" data-v="' + k + '" style="' + BTN + 'display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;background:#fff;border:2px solid #7dd3fc;color:#0c4a6e;font-size:15px;line-height:1.5">' + o + '</button>'; }).join("")
+        : '<div style="background:#fef9c3;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.7"><b>✏️ 紙と えんぴつを 用意しよう</b><br>式や 図を 書いて、自分の 答えを 出してから えらぶよ。いそがなくて だいじょうぶ。</div><button type="button" data-tb="pen" style="' + MAIN + '">書いたよ！ えらぶ</button>'));
+  }
+  function figHtml(z, n) {
+    var max = { turu: 1, oru: 3, tani: 1 }[z], h = "", next = "", last = "";
+    var row = function (a, b, c, hi) { return '<tr style="background:' + (hi ? "#fef3c7" : "#fff") + '"><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>'; };
+    var tbl = function (th, tr) { return '<table style="width:100%;border-collapse:separate;border-spacing:0 3px;font-size:14px;font-weight:800;text-align:center"><tr style="font-size:12px;color:#475569">' + th.map(function (t) { return '<th>' + t + '</th>'; }).join("") + '</tr>' + tr + '</table>'; };
+    if (z === "turu") {
+      h = '<div style="font-size:24px;line-height:1.4;text-align:center" aria-hidden="true">' + (n ? "🥬🍎🍎🍎🍎🍎" : "🍎🍎🍎🍎🍎🍎") + '</div>' + tbl(["レタス", "りんご", "ぜんぶで"], row("0こ", "6こ", "900円", !n) + (n ? row("1こ", "5こ", "950円", 1) : "") + row("？", "？", "1000円"));
+      next = "りんご 1こを レタスに かえる"; last = "1こ かえると 何円 ふえた？ 1000円まで、あと 何円？ つづきは 紙に 書いて みよう。";
+      if (!n) h = '<div style="font-size:13px;margin-bottom:4px">もし、6こ ぜんぶ りんごだったら…</div>' + h;
+    } else if (z === "oru") {
+      var k = Math.pow(2, n), g = ""; for (var i = 0; i < k; i++) g += '<rect x="' + (10 + 280 / k * i) + '" y="8" width="' + (280 / k) + '" height="44" fill="' + (i % 2 ? "#fed7aa" : "#fff7ed") + '" stroke="#c2410c" stroke-width="1.5"' + (i ? ' stroke-dasharray="4 3"' : '') + '/>';
+      h = '<svg viewBox="0 0 300 60" width="100%" role="img" aria-label="' + n + '回 折って 広げた 紙。' + k + 'つの 部分">' + g + '</svg><div style="font-size:14px;font-weight:900;text-align:center">' + (n ? n + '回 折って 広げると ' + k + 'つ' : 'まだ 折って いない 紙') + '</div>';
+      next = "もう 1回 折って 広げる"; last = "1回ごとに 数は どう かわった？ きまりを 見つけて、5回目まで 紙に 書いて みよう。本当の 紙を 折っても いいよ。";
+    } else if (z === "tani") {
+      h = tbl(["金ぱく", "あつさ", ""], row("1000まい", "0.1mm", "", !n) + (n ? row("10000まい", "1mm", "10倍", 1) : "") + row("？", "1cm", ""));
+      next = "10倍に ふやして みる"; last = "1cmは 何mm？ 単位を そろえると、あと 何倍かが わかるよ。つづきは 紙に 書いて みよう。";
+    }
+    return '<div aria-live="polite" style="background:#fff;border:2px solid #bae6fd;border-radius:14px;padding:10px;margin-top:8px"><div style="font-size:12.5px;font-weight:900;color:#0369a1;margin-bottom:4px">🔎 図で 考える</div>' + h +
+      (n < max ? '<button type="button" data-tb="figstep" style="' + BTN + 'display:block;width:100%;margin-top:8px;background:#0369a1;color:#fff;font-size:14px">' + next + '</button>' : '<div style="font-size:13.5px;line-height:1.7;margin-top:6px;font-weight:800;color:#92400e">🤔 ' + last + '</div>') + '</div>';
   }
   function openCell(k) {
     var u = cur(), q = ui && ui.q; if (!u || !q) return; var x = u.r.cells[q.i], c = u.c; ui.q = null; if (!canOpen(u, x)) return main();
+    var figU = x.z ? (q.fig ? "（図を 見た）" : "（図なし）") : ""; if (x.z) { if (!c.fz) c.fz = {}; c.fz[x.p] = [q.fig ? 1 : 0, q.o[k] === x.q[1] ? 1 : 0]; }
     var ok = q.o[k] === x.q[1], gifts = ["🎀 特産シール「" + x.n + "」"], m = mOf(x, c);
     c.o[x.p] = today(); T().d.n++;
     if (window.stickerGrantLimited) window.stickerGrantLimited(x.s);
@@ -254,7 +282,7 @@
     LINES.forEach(function (l, li) { if (c.ln.indexOf(li) < 0 && l.every(function (i) { return c.o[u.r.cells[i].p]; })) { c.ln.push(li); pack++; gifts.push("🎊 ビンゴ！ ふくろ 1つ"); } });
     if (pack && window.stickerAddPacks) window.stickerAddPacks(pack, "日本一周ビンゴ");
     if (nOpen(c) === 9 && !c.clr) { c.clr = today(); gifts.push("🏆 " + u.r.n + "地方 クリア！ 地図が 金の わくに"); }
-    var fr = !done(x, c); log("ひらいた " + nOpen(c) + "/9：" + x.p + "（" + (fr ? "さいしょの 1県" : m.t) + "）クイズ・" + x.sub + (ok ? "⭕" : "❌") + (pack ? " ふくろ+" + pack : "") + (c.clr === today() && nOpen(c) === 9 ? " 地方クリア" : ""));
+    var fr = !done(x, c); log("ひらいた " + nOpen(c) + "/9：" + x.p + "（" + (fr ? "さいしょの 1県" : m.t) + "）クイズ・" + x.sub + (ok ? "⭕" : "❌") + figU + (pack ? " ふくろ+" + pack : "") + (c.clr === today() && nOpen(c) === 9 ? " 地方クリア" : ""));
     save(); ui.sel = null; cardView(x, u.id, '<div style="background:' + (ok ? "#dcfce7" : "#fff7ed") + ';border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7;margin-bottom:8px"><b>' + (ok ? "⭕ せいかい！" : "答えは「" + x.q[1] + "」") + '</b><br>' + x.q[4] + '</div>' +
       '<div style="font-size:14px;font-weight:900;line-height:1.8;margin-bottom:8px">' + gifts.map(function (g) { return g; }).join("<br>") + '</div>');
   }
@@ -302,6 +330,7 @@
     if (a === "spin") return spin();
     if (a === "cell") { var y = u.r.cells[+v]; if (u.c.o[y.p]) { ui.more = 0; return cardView(y, u.id); } ui.sel = +v; main(); var f = document.getElementById("tabi-info"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "nearest" }); return; }
     if (a === "go") { var z = u.r.cells[+v]; if (canOpen(u, z)) quizView(u, z); return; }
+    if (ui.q && (a === "pen" || a === "fig" || a === "figstep")) { if (a === "pen") ui.q.pen = 1; else if (a === "fig") ui.q.fig = 1; else ui.q.n++; return quizDraw(u, u.r.cells[ui.q.i]); }
     if (a === "ans") return openCell(+v);
   }
   window.openTabiBingo = function () { if (!sd() || off()) return; ui = {}; if (on()) main(); else mapView(); };
