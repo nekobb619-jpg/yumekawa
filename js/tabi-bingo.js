@@ -12,7 +12,7 @@
 //   ・地方を 足す とき：REG に 9マス（cells）と となり（NB）、sticker-book.js の ART／NAMES／LIMITED に tb_*、PLAN に 期間。内容は 県・市・国の 公式の ページで たしかめて から。
 //   ✏️ 算数の 旅クイズ（z＝turu/oru/tani/ueki/tape/matome/kumi/ocha/kesu。算数 9問 ぜんぶ）：紙に 書く 合図 → えらぶ、🔎 図で 考える は 答えの 手前まで。使っても へらない。c.fz{県:[図を 見た,⭕]}、c.qz{県:[⭕1/❌0…]}。算数の マスを 足す ときは z と figHtml も。
 //   saveData.tabi { c:{地方:{s:日, dest:県, o:{県:日}, st:{県:2|3}, tw:{県:日}, ln:[列], clr:日, p:{think,review,sub[],lab[],plan[]}, b:{redo,tashi}}}, d:{d,n} }（ext行）。LOG「🗾日本一周ビンゴ」。
-//   対象外：STUDY_RULE_OFF の tabiBingo。
+//   対象外に できる：STUDY_RULE_OFF の tabiBingo（2026-12-27 から りさも 遊べる）。
 (function () {
   "use strict";
   var DAY_MAX = 2, LAB_MS = 60000;
@@ -122,7 +122,7 @@
   function on() { return !!(sd() && !off() && planNow()); }
   function redoN() { var r = (sd() || {}).redo; return (r && r.n) || 0; }
   function tashiN() { var s = ((sd() || {}).tashikame || {}).s || {}, n = 0; Object.keys(s).forEach(function (k) { n += (s[k] && s[k][1]) || 0; }); return n; }
-  function noteN(from) { try { return (window.PAPA_MISSIONS[0].confirmed || []).filter(function (x) { return x.d >= from; }).length; } catch (e) { return 0; } }
+  function noteN(from) { if (noRedo()) return 0; try { return (window.PAPA_MISSIONS[0].confirmed || []).filter(function (x) { return x.d >= from; }).length; } catch (e) { return 0; } }
   function readN(from) { var l = (((sd() || {}).read300) || {}).log || []; return l.filter(function (x) { return x[0] >= from && String(x[1]).indexOf("家") !== 0; }).length; }
   // いまの カード（なければ 作る）。数えはじめは 期間に 入って はじめて アプリを 開いた ときから
   function card(id) {
@@ -132,19 +132,22 @@
     return c;
   }
   function cur() { var p = planNow(); return on() ? { id: p.id, pl: p, r: REG[p.id], c: card(p.id) } : null; }
-  function mOf(x) { return x.m === "ctr" ? CTR : MIS[x.m]; }
+  // 「かくして もう一度」が 出ない 人（りさ）：redo の 県は think で 数える。自学ノート（りおの もの）は 数えない
+  function noRedo() { try { return !!(window.studyRuleOff && window.studyRuleOff("redo")); } catch (e) { return false; } }
+  function mk(x) { return x.m === "redo" && noRedo() ? "think" : x.m; }
+  function mOf(x) { return x.m === "ctr" ? CTR : MIS[mk(x)]; }
   // ★2（おかわり）は ひらいた あとに やった 分だけ 数える：c.ob{県:ひらいた ときの 数}
   function raw(k, c) {
     var p = c.p; if (k === "think" || k === "review") return p[k];
     if (k === "subj") return p.sub.length; if (k === "lab") return p.lab.length; if (k === "plan") return p.plan.length;
     return k === "redo" ? redoN() : k === "tashi" ? tashiN() : k === "read" ? readN(c.s) : 0;
   }
-  function mark(x, c) { if (!c.ob) c.ob = {}; if (x.m === "subj") c.p.sub = []; c.ob[x.p] = x.m === "ctr" ? [noteN(c.s), redoN(), readN(c.s)] : raw(x.m, c); }
+  function mark(x, c) { if (!c.ob) c.ob = {}; if (x.m === "subj") c.p.sub = []; c.ob[x.p] = x.m === "ctr" ? [noteN(c.s), redoN(), readN(c.s)] : raw(mk(x), c); }
   function val(x, c) {
     var o = (c.ob || {})[x.p];
     if (x.m === "ctr") { o = o || [0, c.b.redo || 0, 0]; return (noteN(c.s) - o[0] >= 1 ? 1 : 0) + (redoN() - o[1] >= 3 ? 1 : 0) + (readN(c.s) - o[2] >= 3 ? 1 : 0); }
-    if (o == null) o = c.b[x.m] || 0;
-    return Math.max(0, raw(x.m, c) - o);
+    if (o == null) o = c.b[mk(x)] || 0;
+    return Math.max(0, raw(mk(x), c) - o);
   }
   function nOpen(c) { return Object.keys(c.o).length; }
   function near(u, x) { return !nOpen(u.c) || (u.r.NB[x.p] || []).some(function (q) { return u.c.o[q]; }); }
