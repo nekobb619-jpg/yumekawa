@@ -1094,6 +1094,16 @@
       created: "2026-12-14"
     },
     {
+      // ★2026-12-28追加（自学 No.69 の 四字じゅく語 5つから。保護者「はい」）。場面で えらぶ・漢字の 意味から 考える・正しい 使い方。12問
+      subject: "国語",
+      category: "言葉（4年）",
+      grade: "4年生",
+      id: "国語/言葉/yojijukugo01",
+      name: "四字じゅく語（場面に 合う 言葉）",
+      reward: 10, showCount: 8, video_url: "", lab_url: "",
+      created: "2026-12-28"
+    },
+    {
       subject: "国語",
       category: "漢字（4年）",
       grade: "4年生",
